@@ -98,8 +98,8 @@ label.lb{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--m
 .x .tr{font-weight:800;font-size:16px;line-height:1.1;white-space:nowrap}.x .tr small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
 .x .t{font-weight:700;font-size:15px}
 .sum{display:flex;flex-wrap:wrap;gap:6px}
-.sum span{background:var(--soft);border-radius:999px;padding:5px 10px;font-size:13px;white-space:nowrap}
-.sum .g{background:var(--okbg)}.sum .l{background:var(--lostbg)}
+.sum>span{background:var(--soft);border-radius:999px;padding:5px 10px;font-size:13px;white-space:nowrap}
+.sum>.g{background:var(--okbg)}.sum>.l{background:var(--lostbg)}
 .kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .kp div{background:var(--card);border-radius:18px;padding:12px}
 .kp div:first-child{background:var(--g);color:#fff}.kp div:first-child span{color:#c9d4f3}
@@ -162,12 +162,18 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
 @media print{@page{margin:14mm}body *{visibility:hidden}#rpt,#rpt *{visibility:visible}#rpt{position:absolute;left:0;top:0;width:100%;display:block!important}.tabs{display:none}tr,.rk{break-inside:avoid}}
 .x.xl{border-top:0;background:var(--bg);border-radius:14px;padding:10px 6px 10px 10px;margin-top:8px;border-inline-start:5px solid var(--ok)}.x.xl.xw{border-inline-start-color:var(--coral)}
 .x.xl .xm{font-size:15px;white-space:nowrap}.x.xg .xm{color:var(--ok)}.x.xw .xm{color:var(--lostink)}
-.sum .sg{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:2px}
-.sum .sg div{border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;white-space:normal}.sum .sg b{font-size:20px;font-weight:900;line-height:1.1;white-space:nowrap}.sum .sg span{font-size:12px;font-weight:700;padding:0;background:none}
-.sum .sg .g{background:var(--okbg);color:var(--ok);border-inline-start:5px solid var(--ok)}.sum .sg .l{background:var(--lostbg);color:var(--lostink);border-inline-start:5px solid var(--coral)}
-.sum .sc{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.sum .sc div{background:var(--bg);border:1px solid var(--line);border-inline-start:5px solid;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
-.sum .sc span{background:none;padding:0;font-size:12px;color:var(--mute);white-space:normal;line-height:1.3}.sum .sc b{font-size:16px;font-weight:900;white-space:nowrap}
+.sum .sg,.sum .sc{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sum .sg button,.sum .sc button{all:unset;box-sizing:border-box;cursor:pointer;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;border-inline-start:5px solid;position:relative}
+.sum .sg button:focus-visible,.sum .sc button:focus-visible{outline:3px solid var(--sun)}
+.sum .sg b{font-size:20px;font-weight:900;line-height:1.1;white-space:nowrap}.sum .sg span{font-size:12px;font-weight:700}
+.sum .sg .g{background:var(--okbg);color:var(--ok);border-color:var(--ok)}.sum .sg .l{background:var(--lostbg);color:var(--lostink);border-color:var(--coral)}
+.sum .sc button{background:var(--bg);border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sum .sc span{font-size:12px;color:var(--mute);line-height:1.3}.sum .sc b{font-size:16px;font-weight:900;white-space:nowrap}
+.sum button[aria-expanded=true]{box-shadow:0 0 0 2px var(--g2) inset}.sum button::after{content:"▾";position:absolute;right:10px;top:8px;font-size:12px;opacity:.5}.sum button[aria-expanded=true]::after{content:"▴"}
+.sum .sd{width:100%;background:var(--bg);border-radius:14px;padding:6px 12px;border:2px solid var(--g2)}
+.sum .sd h3{margin:6px 0 2px;font-size:14px;font-weight:800}.sum .sd .r{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;align-items:center}.sum .sd .r:first-of-type{border-top:0}
+.bdg{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.bdg span{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;line-height:1.5}
+.bdg .bg{background:var(--okbg);color:var(--ok)}.bdg .bl{background:var(--lostbg);color:var(--lostink)}.bdg .bc{background:var(--soft);color:var(--ink);font-weight:600;border:1px solid var(--line)}.bdg .bc .dot{width:7px;height:7px;margin-inline-end:4px}
 @media(prefers-reduced-motion:reduce){.fill,.wb .bar{transition:none}}
 </style>
 </head>
@@ -360,7 +366,7 @@ const wOv=(x,v)=>{if(isW(x.c)||!x.s||!x.e)return 0;let c=0;for(const y of v.x||[
 const effM=(x,v)=>{if(!x.s||!x.e)return x.m;let c=wOv(x,v);for(const b of blocks)if(v.s[b.id]!=null)c+=ovl(x,b);return Math.max(0,x.m-c)};
 const inBlock=(x,b)=>x.s&&x.e&&tm(x.s)<tm(b.e)&&tm(x.e)>tm(b.t);
 const expd=new Set();let cur=TODAY,blocks=DEF.map(b=>({...b})),days={},db=null,col=null;
-const pend={},chain={};
+const pend={},chain={};let xsel=null,msel=null;
 
 function save(key,val){
   if(!col){try{localStorage.setItem("kn-"+key,JSON.stringify(val))}catch(e){}return}
@@ -403,15 +409,22 @@ function render(){
   const xs=v.x||[];
   const ord=xs.map((x,i)=>[x,i]).sort((a,b)=>String(a[0].s||"99").localeCompare(String(b[0].s||"99")));
   const bysum={};for(const x of xs)if(x.d)bysum[x.c]=(bysum[x.c]||0)+Math.max(0,x.m-wOv(x,v));
-  $("xs").innerHTML=xs.length?ord.map(([x,i])=>{const C=CATS[x.c]||CATS.sk,w=isW(x.c),o=x.d?wOv(x,v):0,m=Math.max(0,x.m-o);return `<div class="x xl ${w?"xw":"xg"}" style="${x.d?"":"opacity:.55"}"><input type="checkbox" data-i="${i}" ${x.d?"checked":""} aria-label="Waa la qabtay"><div class="tr">${esc(x.s||"–")}<small>– ${esc(x.e||"")}</small></div><div><div class="t">${esc(x.t)}</div><span class="tag"><i class="dot" style="background:${C[1]}"></i>${esc(C[0])}${o?` · <span style="color:var(--lostink)">−${hm(o)} lumay dhexdiisa</span>`:""}</span></div><div style="display:flex;align-items:center;gap:2px"><b class="xm">${w?"−":"+"}${hm(m)}</b><button class="del" data-del="${i}" aria-label="Tirtir">×</button></div></div>`}).join(""):`<p class="muted" style="margin:6px 0">Weli wax lama gelin maanta.</p>`;
+  $("xs").innerHTML=xs.length?ord.map(([x,i])=>{const C=CATS[x.c]||CATS.sk,w=isW(x.c),o=x.d?wOv(x,v):0,m=Math.max(0,x.m-o);return `<div class="x xl ${w?"xw":"xg"}" style="${x.d?"":"opacity:.55"}"><input type="checkbox" data-i="${i}" ${x.d?"checked":""} aria-label="Waa la qabtay"><div class="tr">${esc(x.s||"–")}<small>– ${esc(x.e||"")}</small></div><div><div class="t">${esc(x.t)}</div><div class="bdg"><span class="${w?"bl":"bg"}">${w?"Lumay":"Faa'iido"}</span><span class="bc" style="border-color:${C[1]}"><i class="dot" style="background:${C[1]}"></i>${esc(C[0])}</span></div>${o?`<span class="tag" style="color:var(--lostink)">−${hm(o)} lumay dhexdiisa</span>`:""}</div><div style="display:flex;align-items:center;gap:2px"><b class="xm">${w?"−":"+"}${hm(m)}</b><button class="del" data-del="${i}" aria-label="Tirtir">×</button></div></div>`}).join(""):`<p class="muted" style="margin:6px 0">Weli wax lama gelin maanta.</p>`;
   const ks2=Object.keys(bysum);const gW=ks2.filter(k=>isW(k)).reduce((a,k)=>a+bysum[k],0),gG=ks2.filter(k=>!isW(k)).reduce((a,k)=>a+bysum[k],0);
-  $("xsum").innerHTML=ks2.length?`<div class="sg"><div class="g"><b>${hm(gG)}</b><span>Faa'iido</span></div><div class="l"><b>${hm(gW)}</b><span>Lumay</span></div></div>`+`<div class="sc">${ks2.map(k=>{const C=CATS[k]||CATS.sk;return `<div style="border-inline-start-color:${C[1]}"><span>${esc(C[0])}</span><b style="color:${isW(k)?"var(--lostink)":"var(--ok)"}">${isW(k)?"−":"+"}${hm(bysum[k])}</b></div>`}).join("")}</div>`:"";
+  const sumHtml=sel=>{if(!ks2.length)return"";const it=(k,cls,lab,val,st)=>`<button type="button" class="${cls}" data-xo="${k}" aria-expanded="${sel===k}" ${st||""}>${lab}${val}</button>`;
+    let h=`<div class="sg">${it("g","g",`<b>${hm(gG)}</b>`,"<span>Faa'iido</span>")}${it("l","l",`<b>${hm(gW)}</b>`,"<span>Lumay</span>")}</div>`;
+    h+=`<div class="sc">${ks2.map(k=>{const C=CATS[k]||CATS.sk;return it(k,"",`<span>${esc(C[0])}</span>`,`<b style="color:${isW(k)?"var(--lostink)":"var(--ok)"}">${isW(k)?"−":"+"}${hm(bysum[k])}</b>`,`style="border-inline-start-color:${C[1]}"`)}).join("")}</div>`;
+    if(sel){const L=ord.map(([x])=>x).filter(x=>x.d&&(sel==="g"?!isW(x.c):sel==="l"?isW(x.c):x.c===sel));const ttl=sel==="g"?"Faa'iido":sel==="l"?"Lumay":(CATS[sel]||CATS.sk)[0];
+      h+=`<div class="sd"><h3>${esc(ttl)} · ${L.length} gelin</h3>${L.map(x=>{const w=isW(x.c),m=Math.max(0,x.m-wOv(x,v));return `<div class="r"><b>${esc(x.s||"–")}–${esc(x.e||"")}</b><span>${esc(x.t)}<br><span class="tag">${esc((CATS[x.c]||CATS.sk)[0])}</span></span><b style="color:${w?"var(--lostink)":"var(--ok)"}">${w?"−":"+"}${hm(m)}</b></div>`}).join("")||'<p class="muted">Wax ma jiraan.</p>'}</div>`}
+    return h};
+  if(xsel&&xsel!=="g"&&xsel!=="l"&&!ks2.includes(xsel))xsel=null;if(msel&&msel!=="g"&&msel!=="l"&&!ks2.includes(msel))msel=null;
+  $("xsum").innerHTML=sumHtml(xsel);
   $("xtot").textContent=ks2.length?"Wadar: "+hm(gG+gW):"";
   const last=ord.length?ord[ord.length-1][0].e:"";if(!$("xs1").value&&last)$("xs1").value=last;
   if(document.activeElement!==$("note"))$("note").value=v.n||"";
   {const D=ord.filter(([x])=>x.d);$("mlc").hidden=!xs.length;
-   $("mlog").innerHTML=ord.map(([x])=>{const C=CATS[x.c]||CATS.sk,w=isW(x.c),xm=Math.max(0,x.m-(x.d?wOv(x,v):0));return `<div class="x" style="grid-template-columns:52px minmax(0,1fr) auto"><div class="tr">${esc(x.s||"–")}<small>– ${esc(x.e||"")}</small></div><div><div class="t" style="${x.d?"":"opacity:.55"}">${esc(x.t)}</div><span class="tag"><i class="dot" style="background:${C[1]}"></i>${esc(C[0])}${x.d?"":" · lama qabsan"}</span></div><b style="white-space:nowrap;color:${w?"var(--lostink)":"var(--ok)"}">${w?"−":"+"}${hm(xm)}</b></div>`}).join("");
-   $("mltot").textContent=xs.length?xs.length+" gelin":"";$("mlsum").innerHTML=$("xsum").innerHTML}
+   $("mlog").innerHTML=ord.map(([x])=>{const C=CATS[x.c]||CATS.sk,w=isW(x.c),xm=Math.max(0,x.m-(x.d?wOv(x,v):0));return `<div class="x" style="grid-template-columns:52px minmax(0,1fr) auto"><div class="tr">${esc(x.s||"–")}<small>– ${esc(x.e||"")}</small></div><div><div class="t" style="${x.d?"":"opacity:.55"}">${esc(x.t)}</div><div class="bdg"><span class="${w?"bl":"bg"}">${w?"Lumay":"Faa'iido"}</span><span class="bc" style="border-color:${C[1]}"><i class="dot" style="background:${C[1]}"></i>${esc(C[0])}</span>${x.d?"":'<span class="bc">lama qabsan</span>'}</div></div><b style="white-space:nowrap;color:${w?"var(--lostink)":"var(--ok)"}">${w?"−":"+"}${hm(xm)}</b></div>`}).join("");
+   $("mltot").textContent=xs.length?xs.length+" gelin":"";$("mlsum").innerHTML=sumHtml(msel)}
   stats();renderProj();renderCats();
 }
 function stats(){
@@ -481,6 +494,8 @@ $("bf").addEventListener("submit",e=>{e.preventDefault();const n=$("bn").value.t
 $("bdel").onclick=()=>{if(!bEdit)return;blocks=blocks.filter(x=>x.id!==bEdit);const v=day(cur);delete v.s[bEdit];$("bf").hidden=true;saveBlocks();renderEd()};
 $("catf").addEventListener("submit",e=>{e.preventDefault();const n=$("cn").value.trim();if(!n)return;
   custom.push({k:"c"+Date.now().toString(36),n,col:PAL[custom.length%PAL.length],w:$("cw").checked});buildCats();$("cn").value="";saveSettings();render();renderEd()});
+$("xsum").addEventListener("click",e=>{const b=e.target.closest("[data-xo]");if(!b)return;xsel=xsel===b.dataset.xo?null:b.dataset.xo;render()});
+$("mlsum").addEventListener("click",e=>{const b=e.target.closest("[data-xo]");if(!b)return;msel=msel===b.dataset.xo?null:b.dataset.xo;render()});
 $("catl").addEventListener("click",e=>{const tg=e.target.closest("[data-ctg]");if(tg){const c=custom[+tg.dataset.ctg];c.w=!c.w;buildCats();saveSettings();render();renderEd();return}const i=e.target.dataset.cdel;if(i==null)return;custom[i].h=true;buildCats();saveSettings();render();renderEd()});
 $("reset").onclick=()=>{blocks=DEF.map(b=>({...b}));saveBlocks();renderEd()};
 
