@@ -2,11 +2,12 @@
 <html lang="so">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0e4d3c">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Kaarka">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -15,113 +16,122 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a calm, firm personal time card; honest about time won and lost.
-   IDEA: the office punch card turned on your own life: one card per block, punched ✓ ½ ✗.
-   PICTURE: today's dial and the stack of punch cards; five tabs like a native app.
-   COLOUR and TYPE: deep growth green band, paper cards, coral for lost time; Archivo.
-   LAYOUT: phone-first column (max 560px), sticky bottom tab bar, one view per tab. */
-:root{color-scheme:light dark;
---bg:light-dark(#f3f1ea,#0d1714);--card:light-dark(#ffffff,#15231e);--ink:light-dark(#14201b,#e8efe9);
---mute:light-dark(#5b6a63,#93a69c);--line:light-dark(#e3e0d6,#24352e);--soft:light-dark(#f3f1ea,#0f1c17);
---g:#0e4d3c;--g2:light-dark(#1f7a5c,#3fbf8a);--part:#d99a1e;--lost:#f2553a;--lostink:light-dark(#c2412b,#ff8a73);
---band:light-dark(#0e4d3c,#0a2e24);--hero:light-dark(#fff3ef,#2a1712);--heroline:light-dark(#f6c9bd,#5a2a1f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: bright, confident personal coach; honest about time won and lost.
+   IDEA: a deck of punch cards: each block gets a status chip ✓ ½ ✗, the day gets one score.
+   PICTURE: the blue score card with a yellow ring, then the stack of rounded task cards.
+   COLOUR and TYPE: royal blue, sun yellow, coral for lost time on a cool paper ground; Archivo 900.
+   LAYOUT: phone-first column (max 560px), floating dark tab bar, one view per tab. */
+:root{color-scheme:light;
+--bg:light-dark(#ffffff,#0b1020);--card:light-dark(#f3f5fa,#161c33);--ink:light-dark(#0f1630,#e9edf8);
+--mute:light-dark(#56607a,#9aa6c4);--line:light-dark(#e3e7f1,#262e4a);--soft:light-dark(#e8ecf5,#10162b);
+--g:light-dark(#1d3a8a,#2b4fb8);--g2:light-dark(#1d3a8a,#8fa8ff);--sun:#ffc93c;--coral:#ff8a73;
+--ok:light-dark(#1f7a5c,#5fe0a5);--okbg:light-dark(#dff5ea,#123326);--midbg:light-dark(#fff1cc,#3a2e0e);--midink:light-dark(#8a5d00,#ffd46b);
+--lostbg:light-dark(#ffe2db,#3a1a16);--lostink:light-dark(#b3361f,#ff9d88)}
+:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg)}
 body{color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-.app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 [hidden]{display:none!important}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
-:focus-visible{outline:3px solid var(--part);outline-offset:2px}
-.hd{background:var(--band);color:#eaf5ef;padding:calc(env(safe-area-inset-top) + 22px) 20px 20px;display:flex;flex-direction:column;gap:4px}
-.hd .sub{font-size:14px;color:#b9d6c8}
-.hd h1{margin:0;font-size:28px;line-height:1.1;font-weight:800;text-wrap:balance}
-.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hd{padding:calc(env(safe-area-inset-top) + 20px) 16px 4px;display:flex;flex-direction:column;gap:2px}
+.hd .sub{font-size:13px;color:var(--mute)}
+.hd h1{margin:0;font-size:27px;line-height:1.1;font-weight:900;text-wrap:balance}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .arrows{display:flex;gap:6px;flex:none}
-.ab{width:44px;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:18px;cursor:pointer}
+.ab{width:44px;height:44px;border-radius:22px;border:0;background:var(--card);color:var(--ink);font-size:18px;font-weight:700;cursor:pointer}
 .ab:disabled{opacity:.35}
-.today{min-height:36px;padding:0 14px;border-radius:999px;border:0;background:#eaf5ef;color:#0e4d3c;font-weight:700;font-size:14px;cursor:pointer;align-self:flex-start;margin-top:6px}
-.dialrow{display:flex;align-items:center;gap:16px;margin-top:14px}
-.ring{width:112px;height:112px;flex:none}
+.today{min-height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--sun);color:#0f1630;font-weight:800;font-size:14px;cursor:pointer;align-self:flex-start;margin-top:8px}
+.score{margin:12px 16px 0;background:var(--g);color:#fff;border-radius:22px;padding:18px;display:flex;align-items:center;gap:16px}
+.ring{width:96px;height:96px;flex:none}
 .ring text{fill:#fff;font-family:Archivo}
-.dialnote{font-size:15px;line-height:1.4;color:#d6ebe0}
+.score h2{font-size:20px;font-weight:800;line-height:1.15;color:#fff;margin:0}
+.dialnote{font-size:14px;line-height:1.4;color:#c9d4f3;margin:4px 0 0}
 .dialnote b{color:#fff}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
-.tiles div{background:rgba(255,255,255,.09);border-radius:12px;padding:10px 8px;text-align:center}
-.tiles b{display:block;font-size:17px;font-weight:800;line-height:1.15;white-space:nowrap}
-.tiles span{display:block;font-size:11px;color:#b9d6c8;margin-top:2px;white-space:nowrap}
-.tiles .lostfig b{color:#ffb3a3}
-.body{padding:16px;display:flex;flex-direction:column;gap:12px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 16px 0}
+.duo div{border-radius:18px;padding:14px;color:#0f1630}
+.duo b{display:block;font-size:24px;font-weight:900;line-height:1.1;white-space:nowrap}
+.duo span{font-size:13px;font-weight:600}
+.duo .y{background:var(--sun)}.duo .c{background:var(--coral)}
+.body{padding:16px;display:flex;flex-direction:column;gap:10px}
 .shead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 h2{margin:0;font-size:18px;font-weight:800}
 .muted{font-size:13px;color:var(--mute)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
-.bk{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
-.bk.open{border-style:dashed;border-color:var(--g2)}
-.time{font-size:18px;font-weight:800;line-height:1.1;white-space:nowrap}
-.time small{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:3px}
-.what{all:unset;cursor:pointer;font-weight:600;font-size:15px;display:block;line-height:1.3}
-.what:focus-visible{outline:3px solid var(--part)}
-.bk.lost .what{text-decoration:line-through;text-decoration-color:var(--lost)}
-.tag{display:inline-block;font-size:12px;color:var(--mute);margin-top:3px}
+.bk{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px 12px;align-items:center;background:var(--card);border-radius:18px;padding:12px 14px}
+.bk.open{outline:2px solid var(--g2);outline-offset:-2px}
+.st{border:0;cursor:pointer;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;background:var(--soft);color:var(--mute)}
+.st.s1{background:var(--okbg);color:var(--ok)}.st.s5{background:var(--midbg);color:var(--midink)}.st.s0{background:var(--lostbg);color:var(--lostink)}
+.what{all:unset;cursor:pointer;font-weight:700;font-size:15px;display:block;line-height:1.3}
+.what:focus-visible{outline:3px solid var(--sun)}
+.bk.lost .what{text-decoration:line-through;text-decoration-color:var(--coral)}
+.tag{display:inline-block;font-size:12px;color:var(--mute);margin-top:2px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
 .inlog{margin:6px 0 0;padding:0;list-style:none;font-size:13px}
 .inlog li{padding:2px 0 2px 8px;border-inline-start:3px solid var(--line);margin-top:4px}
 .inlog li b{white-space:nowrap;margin-inline-end:6px}
 .inlog .no{color:var(--mute);border-color:transparent;padding-inline-start:0}
-.gl{min-height:36px;margin-top:8px;padding:0 12px;border-radius:8px;border:1px dashed var(--g2);background:transparent;color:var(--g2);font-weight:700;cursor:pointer;font-size:13px}
-.punch{display:flex;flex-direction:column;gap:6px}
-.p{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--mute);cursor:pointer;font-weight:800;font-size:15px}
-.p[aria-pressed=true].v1{background:var(--g2);border-color:var(--g2);color:#fff}
-.p[aria-pressed=true].v5{background:var(--part);border-color:var(--part);color:#fff}
-.p[aria-pressed=true].v0{background:var(--lost);border-color:var(--lost);color:#fff}
-input,select,textarea{min-height:44px;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 12px;width:100%}
+.gl{min-height:36px;margin-top:6px;padding:0 12px;border-radius:12px;border:0;background:var(--soft);color:var(--g2);font-weight:700;cursor:pointer;font-size:13px}
+.prow{display:grid;grid-template-columns:50px minmax(0,1fr);gap:8px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.prow .pt{font-weight:800;font-size:15px;line-height:1.1}.prow .pt small{display:block;font-size:11px;font-weight:500;color:var(--mute)}
+.prow .pn{font-weight:700;font-size:14px;line-height:1.3}
+.prow .punch{grid-column:1/-1}
+.bk .meta{display:block}
+.punch{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.p{min-height:44px;border-radius:14px;border:0;cursor:pointer;font-weight:800;font-size:16px}
+.p.v1{background:var(--okbg);color:var(--ok)}.p.v5{background:var(--midbg);color:var(--midink)}.p.v0{background:var(--lostbg);color:var(--lostink)}
+.p[aria-pressed=true]{outline:2.5px solid currentColor;outline-offset:-2.5px}
+input,select,textarea{min-height:44px;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:8px 12px;width:100%}
 textarea{min-height:90px;resize:vertical}
 label.lb{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.btn1{min-height:48px;padding:0 16px;border-radius:12px;border:0;background:var(--g2);color:#fff;font-weight:700;cursor:pointer}
-.btn2{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--g2);background:transparent;color:var(--g2);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.btnd{min-height:44px;border:1px dashed var(--g2);border-radius:12px;background:transparent;color:var(--g2);font-weight:700;cursor:pointer}
+.btn1{min-height:48px;padding:0 16px;border-radius:14px;border:0;background:var(--g);color:#fff;font-weight:800;cursor:pointer}
+.btn2{min-height:44px;padding:0 16px;border-radius:14px;border:2px solid var(--g2);background:transparent;color:var(--g2);font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.btnd{min-height:48px;border:2px dashed var(--g2);border-radius:18px;background:transparent;color:var(--g2);font-weight:800;cursor:pointer}
 .del{min-height:44px;min-width:44px;border:0;background:transparent;color:var(--mute);cursor:pointer;font-size:20px}
 .chk{display:flex;gap:8px;align-items:center;font-size:15px}
 .chk input{width:22px;height:22px;min-height:0;flex:none}
 .x{display:grid;grid-template-columns:24px 52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .x input[type=checkbox]{width:22px;height:22px;min-height:0}
 .x .tr{font-weight:800;font-size:16px;line-height:1.1;white-space:nowrap}.x .tr small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
-.x .t{font-weight:600;font-size:15px}
+.x .t{font-weight:700;font-size:15px}
 .sum{display:flex;flex-wrap:wrap;gap:6px}
 .sum span{background:var(--soft);border-radius:999px;padding:5px 10px;font-size:13px;white-space:nowrap}
-.sum .g{background:light-dark(#e5f4e4,#163322)}.sum .l{background:light-dark(#fbebeb,#3a1a16)}
+.sum .g{background:var(--okbg)}.sum .l{background:var(--lostbg)}
 .kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.kp div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
-.kp b{display:block;font-size:22px;font-weight:800;line-height:1.1}
+.kp div{background:var(--card);border-radius:18px;padding:12px}
+.kp div:first-child{background:var(--g);color:#fff}.kp div:first-child span{color:#c9d4f3}
+.kp div:nth-child(2){background:var(--sun);color:#0f1630}.kp div:nth-child(2) span{color:#3a3320}
+.kp div:nth-child(3){background:var(--coral);color:#0f1630}.kp div:nth-child(3) span{color:#3a1f18}
+.kp b{display:block;font-size:22px;font-weight:900;line-height:1.1}
 .kp span{font-size:12px;color:var(--mute)}
-.kp .lostfig b{color:var(--lostink)}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;height:130px}
 .wb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
-.wb .bar{width:24px;border-radius:6px 6px 2px 2px;background:var(--g2);min-height:3px;transition:height .4s}
-.wb .bar.low{background:var(--lost)}.wb .bar.mid{background:var(--part)}.wb .bar.none{background:var(--line)}
+.wb .bar{width:24px;border-radius:8px 8px 3px 3px;background:var(--g2);min-height:3px;transition:height .4s}
+.wb .bar.low{background:var(--coral)}.wb .bar.mid{background:var(--sun)}.wb .bar.none{background:var(--line)}
 .wb span{font-size:11px;color:var(--mute)}.wb b{font-size:11px}
 .hb{display:flex;flex-direction:column;gap:4px}
 .hb .top{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 .hb .top b{white-space:nowrap}
-.track{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.track{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
 .fill{height:100%;border-radius:6px;background:var(--g2);transition:width .4s}
-.fill.low{background:var(--lost)}.fill.mid{background:var(--part)}
-.hero{background:var(--hero);border:1px solid var(--heroline);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
-.hero .k{font-size:12px;font-weight:700;color:var(--lostink);letter-spacing:.02em}
-.hero b{font-size:26px;font-weight:800;line-height:1.1}
+.fill.low{background:var(--coral)}.fill.mid{background:var(--sun)}
+.hero{background:var(--coral);color:#0f1630;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.hero .k{font-size:12px;font-weight:800;letter-spacing:.02em}
+.hero b{font-size:26px;font-weight:900;line-height:1.1}
+.hero .muted{color:#3a1f18}
 .tot{display:flex;align-items:center;gap:12px}
-.tot b{font-size:28px;font-weight:800;color:var(--lostink);white-space:nowrap}
+.tot b{font-size:28px;font-weight:900;color:var(--lostink);white-space:nowrap}
 .ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:10px 0;border-top:1px solid var(--line)}
 .ed .nm{grid-column:1/-1}
 .ed .row2{grid-column:1/-1;display:flex;gap:6px}
 .status{font-size:13px;color:var(--mute);margin:0}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);z-index:5}
-.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;text-decoration:none;color:var(--mute);font-size:11px}
-.tabs a[aria-current=page]{color:var(--g2);font-weight:700}
+.tabs{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:5}
+.tabs .in{max-width:528px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#0f1630;border-radius:24px;padding:6px 4px;box-shadow:0 8px 24px rgba(15,22,48,.25)}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;text-decoration:none;color:#9aa6c4;font-size:11px;border-radius:18px}
+.tabs a[aria-current=page]{color:var(--sun);font-weight:800}
 .tabs svg{width:22px;height:22px}
 @media(prefers-reduced-motion:reduce){.fill,.wb .bar{transition:none}}
 </style>
@@ -132,46 +142,37 @@ label.lb{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--m
 <section class="view" id="v-maanta">
   <header class="hd">
     <div class="hrow">
-      <div><span class="sub" id="dlabel"></span><h1 id="headline">Maanta wali lama calaamadin</h1></div>
+      <div><span class="sub" id="dlabel"></span><h1>Salaan, Dayib</h1></div>
       <div class="arrows"><button class="ab" id="prev" aria-label="Maalintii hore">‹</button><button class="ab" id="next" aria-label="Maalinta xigta">›</button></div>
     </div>
     <button class="today" id="today" hidden>← Ku noqo maanta</button>
-    <div class="dialrow">
-      <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Heerka maanta">
-        <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="12"/>
-        <circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="#5fe0a5" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="0 314.16"/>
-        <text id="pct" x="60" y="64" text-anchor="middle" font-size="28" font-weight="800">–</text>
-        <text x="60" y="82" text-anchor="middle" font-size="10" fill="#b9d6c8">heerka maanta</text>
-      </svg>
-      <p class="dialnote" id="dialnote">Calaamadee hawl kasta: ✓ la qabtay, ½ qayb, ✗ lumay.</p>
-    </div>
-    <div class="tiles">
-      <div><b id="gain">0 d</b><span>La helay</span></div>
-      <div class="lostfig"><b id="lose">0 d</b><span>Lumay</span></div>
-      <div><b id="mark">0/0</b><span>Calaamad</span></div>
-      <div><b id="streak2">0</b><span>Xariiq</span></div>
-    </div>
   </header>
+  <div class="score">
+    <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Heerka maanta">
+      <circle cx="60" cy="60" r="48" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="14"/>
+      <circle id="arc" cx="60" cy="60" r="48" fill="none" stroke="#ffc93c" stroke-width="14" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="0 301.6"/>
+      <text id="pct" x="60" y="69" text-anchor="middle" font-size="28" font-weight="900">–</text>
+    </svg>
+    <div><h2 id="headline">Maanta wali lama calaamadin</h2><p class="dialnote" id="dialnote">Calaamadee hawl kasta: ✓ la qabtay, ½ qayb, ✗ lumay.</p></div>
+  </div>
+  <div class="duo">
+    <div class="y"><b id="gain">0 d</b><span>Waqti la helay</span></div>
+    <div class="c"><b id="lose">0 d</b><span>Waqti lumay</span></div>
+  </div>
   <div class="body">
-    <div class="shead"><h2>Jadwalka maanta</h2><span class="muted" id="span">4:45 – 22:00</span></div>
-    <div class="legend" id="legend"></div>
-    <button class="btnd" id="bnew" type="button">+ Ku dar hawl jadwal ah</button>
-    <form id="bf" hidden class="card">
-      <h2 id="bft">Hawl cusub</h2>
-      <input id="bn" placeholder="Magaca hawsha: qor wax kasta" required aria-label="Magaca hawsha">
-      <input id="bc" list="catlist" placeholder="Nooca (qor ama dooro)" autocomplete="off" aria-label="Nooca hawsha">
-      <div class="two"><label class="lb" for="bt">Bilow<input id="bt" type="time" required></label><label class="lb" for="be">Dhammaad<input id="be" type="time" required></label></div>
-      <button class="btn1">Keydi</button>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between"><button type="button" class="del" id="bdel" hidden style="font-size:15px;color:var(--lostink)">Tirtir hawshan</button><button type="button" class="del" id="bx" style="font-size:15px">Jooji</button></div>
-    </form>
+    <div class="shead"><h2>Jadwalka</h2><span class="muted"><span id="mark">0/0</span> la calaamadeeyay · xariiq <span id="streak2">0</span></span></div><span class="muted" id="span" hidden></span>
+    <p class="muted" style="margin:0">Calaamadaynta iyo qorista waxaa laga sameeyaa tab-ka <b>Diiwaan</b>.</p>
     <div id="rows" style="display:flex;flex-direction:column;gap:10px"></div>
-    <div class="card"><h2>Maxaan bartay maanta?</h2><textarea id="note" placeholder="Hal cashar, hal guul, hal shay aan berri hagaajinayo..."></textarea></div>
   </div>
 </section>
 
 <section class="view" id="v-diiwaan" hidden>
   <header class="hd"><span class="sub" id="dlabel2"></span><h1>Diiwaanka</h1></header>
   <div class="body">
+    <div class="card" style="gap:0">
+      <div class="shead" style="padding-bottom:6px"><h2>Calaamadee jadwalka</h2><span class="muted">✓ ½ ✗</span></div>
+      <div id="prows"></div>
+    </div>
     <form class="card" id="addf">
       <h2>Geli wixii aad qabatay</h2>
       <input id="xt" placeholder="Maxaad qabatay? tusaale: Excel Pivot Tables baray" required aria-label="Maxaad qabatay">
@@ -186,6 +187,7 @@ label.lb{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--m
       <div id="xs"></div>
       <div class="sum" id="xsum" style="padding-top:10px"></div>
     </div>
+    <div class="card"><h2>Maxaan bartay maanta?</h2><textarea id="note" placeholder="Hal cashar, hal guul, hal shay aan berri hagaajinayo..."></textarea></div>
   </div>
 </section>
 
@@ -215,7 +217,16 @@ label.lb{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--m
   <header class="hd"><span class="sub">Jadwalka, noocyada iyo kaydka</span><h1>Dejinta</h1></header>
   <div class="body">
     <div class="card" style="gap:0">
-      <h2 style="font-size:17px;margin-bottom:6px">Jadwalka maalinta</h2>
+      <h2 style="font-size:17px;margin-bottom:8px">Jadwalka maalinta</h2>
+      <button class="btnd" id="bnew" type="button" style="margin-bottom:8px">+ Ku dar hawl jadwal ah</button>
+    <form id="bf" hidden class="card" style="background:var(--soft);margin-bottom:8px">
+      <h2 id="bft">Hawl cusub</h2>
+      <input id="bn" placeholder="Magaca hawsha: qor wax kasta" required aria-label="Magaca hawsha">
+      <input id="bc" list="catlist" placeholder="Nooca (qor ama dooro)" autocomplete="off" aria-label="Nooca hawsha">
+      <div class="two"><label class="lb" for="bt">Bilow<input id="bt" type="time" required></label><label class="lb" for="be">Dhammaad<input id="be" type="time" required></label></div>
+      <button class="btn1">Keydi</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between"><button type="button" class="del" id="bdel" hidden style="font-size:15px;color:var(--lostink)">Tirtir hawshan</button><button type="button" class="del" id="bx" style="font-size:15px">Jooji</button></div>
+    </form>
       <div id="eds"></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:10px"><button class="btnd" id="addb" style="flex:1">+ Hawl jadwal</button><button class="del" id="reset" style="font-size:14px">Dib u celi asalka</button></div>
     </div>
@@ -278,7 +289,7 @@ const tm=x=>{const[h,m]=String(x).split(":").map(Number);return h*60+m};
 const ovl=(x,b)=>Math.max(0,Math.min(tm(x.e),tm(b.e))-Math.max(tm(x.s),tm(b.t)));
 const effM=(x,v)=>{if(!x.s||!x.e)return x.m;let c=0;for(const b of blocks)if(v.s[b.id]!=null)c+=ovl(x,b);return Math.max(0,x.m-c)};
 const inBlock=(x,b)=>x.s&&x.e&&tm(x.s)<tm(b.e)&&tm(x.e)>tm(b.t);
-let cur=TODAY,blocks=DEF.map(b=>({...b})),days={},db=null,col=null;
+const expd=new Set();let cur=TODAY,blocks=DEF.map(b=>({...b})),days={},db=null,col=null;
 const pend={},chain={};
 
 function save(key,val){
@@ -303,19 +314,21 @@ function render(){
   $("next").disabled=cur>=TODAY;
   fillXc();const sc=score(cur),p=sc?sc.p:0;
   $("pct").textContent=sc?p+"%":"–";
-  $("arc").setAttribute("stroke-dasharray",(p/100*314.16).toFixed(1)+" 314.16");
-  $("arc").setAttribute("stroke",p<50?"#ff7a5c":p<70?"#f2b53a":"#5fe0a5");
+  $("arc").setAttribute("stroke-dasharray",(p/100*301.6).toFixed(1)+" 301.6");
+  $("arc").setAttribute("stroke",p<50?"#ff8a73":"#ffc93c");$("arc").setAttribute("stroke-opacity",p?1:0);
   $("gain").textContent=hm(sc?sc.got:0);$("lose").textContent=hm(sc?sc.lost:0);
   $("mark").textContent=(sc?sc.mk:0)+"/"+blocks.length;
-  const left=blocks.length-(sc?sc.mk:0);$("dialnote").innerHTML=!sc?"Calaamadee hawl kasta: <b>✓</b> la qabtay, <b>½</b> qayb, <b>✗</b> lumay.":left?`<b>${left}</b> hawl ayaa weli aan la calaamadin. Habeenkii ku dhammee.`:"Dhammaan hawlaha waa la calaamadeeyay. <b>Shaqo wanaagsan!</b>";
-  $("headline").textContent=!sc?(cur===TODAY?"Maanta wali lama calaamadin":"Maalintan lama calaamadin"):p>=85?"Maalin heer sare ah: "+p+"%":p>=70?"Maalin wanaagsan: "+p+"%":p>=50?"Maalin dhexdhexaad ah: "+p+"%":"Waqti badan ayaa lumay: "+p+"%";
+  const left=blocks.length-(sc?sc.mk:0);$("dialnote").innerHTML=!sc?"Calaamadee hawl kasta: <b>✓</b> la qabtay, <b>½</b> qayb, <b>✗</b> lumay.":left?`<b>${left}</b> hawl ayaa hadhay. Habeenkii ku dhammee.`:"Dhammaan hawlaha waa la calaamadeeyay. <b>Shaqo wanaagsan!</b>";
+  $("headline").textContent=!sc?(cur===TODAY?"Maanta wali lama calaamadin":"Maalintan lama calaamadin"):p>=85?"Maalin heer sare ah":p>=70?"Maalin wanaagsan":p>=50?"Maalin dhexdhexaad ah":"Waqti badan ayaa lumay";
   $("rows").innerHTML=blocks.map(b=>{const s=v.s[b.id];const C=CATS[b.c]||CATS.sk;
     const L=(v.x||[]).filter(x=>x.d&&inBlock(x,b)).sort((a,c)=>a.s.localeCompare(c.s));
-    return `<div class="bk ${s===0?"lost":""} ${s==null?"open":""}"><div class="time">${esc(b.t)}<small>– ${esc(b.e)}</small></div>
-    <div><button class="what" data-eb="${esc(b.id)}" aria-label="Beddel ${esc(b.n)}">${esc(b.n)} <span class="tag">✎</span></button><span class="tag"><i class="dot" style="background:${C[1]}"></i>${esc(C[0])} · ${hm(mins(b.t,b.e))}</span>
-    <ul class="inlog">${L.length?L.map(x=>`<li style="border-color:${(CATS[x.c]||CATS.sk)[1]}"><b>${esc(x.s)}–${esc(x.e)}</b>${esc(x.t)}</li>`).join(""):`<li class="no">${s==null?"Weli lama calaamadin":"Waqtigan wax lama gelin."}</li>`}</ul>
-    <button class="gl" data-gl="${esc(b.id)}">+ Geli wixii aad qabatay</button></div>
-    <div class="punch">${[[1,"✓","v1","Waa la qabtay"],[0.5,"½","v5","Qayb ahaan"],[0,"✗","v0","Waa lumay"]].map(([val,l,k,a])=>`<button class="p ${k}" data-b="${esc(b.id)}" data-v="${val}" aria-pressed="${s===val}" aria-label="${a}">${l}</button>`).join("")}</div></div>`}).join("");
+    const sym=s===1?"✓":s===0.5?"½":s===0?"✗":"?",sc2=s===1?"s1":s===0.5?"s5":s===0?"s0":"";
+    return `<div class="bk ${s===0?"lost":""}"><span class="st ${sc2}" aria-label="${s===1?"La qabtay":s===0.5?"Qayb":s===0?"Lumay":"Weli lama calaamadin"}">${sym}</span>
+    <div><div class="what" style="cursor:default">${esc(b.n)}</div><span class="tag">${esc(b.t)} – ${esc(b.e)} · ${esc(C[0])}</span>
+    ${L.length?`<ul class="inlog">${L.map(x=>`<li style="border-color:${(CATS[x.c]||CATS.sk)[1]}"><b>${esc(x.s)}–${esc(x.e)}</b>${esc(x.t)}</li>`).join("")}</ul>`:""}</div></div>`}).join("");
+  $("prows").innerHTML=blocks.map(b=>{const s=v.s[b.id];
+    return `<div class="prow"><div class="pt">${esc(b.t)}<small>${esc(b.e)}</small></div><div class="pn">${esc(b.n)}</div>
+    <div class="punch">${[[1,"✓","v1","Waa la qabtay"],[0.5,"½","v5","Qayb ahaan"],[0,"✗","v0","Waa lumay"]].map(([val,l,k,a])=>`<button class="p ${k}" data-b="${esc(b.id)}" data-v="${val}" aria-pressed="${s===val}" aria-label="${a}: ${esc(b.n)}">${l}</button>`).join("")}<button class="gl" data-gl="${esc(b.id)}" style="grid-column:1/-1;margin-top:0">+ Geli wixii aad qabatay ${esc(b.t)}–${esc(b.e)}</button></div></div>`}).join("");
   if(blocks.length)$("span").textContent=blocks[0].t+" – "+blocks[blocks.length-1].e;
   const xs=v.x||[];
   const ord=xs.map((x,i)=>[x,i]).sort((a,b)=>String(a[0].s||"99").localeCompare(String(b[0].s||"99")));
@@ -339,7 +352,7 @@ function stats(){
     for(const x of v.x||[]){if(!x.d||isW(x.c))continue;const m=effM(x,v);if(!m)continue;(cat[x.c]??=[0,0]);cat[x.c][0]+=m;cat[x.c][1]+=m}}
   $("avg").textContent=n?Math.round(sum/n)+"%":"–";$("havg").textContent=n?"Celcelis: "+Math.round(sum/n)+"%":"Celcelis: –";$("lost30").textContent=hm(lost);$("lost30b").textContent=hm(lost);
   let st=0;for(let i=0;i<365;i++){const s=score(add(cur,-i));if(s&&s.p>=70)st++;else if(i===0&&!s&&cur===TODAY)continue;else break}
-  $("streak").textContent=st;$("streak2").textContent=st?st+" maalin":"0";
+  $("streak").textContent=st;$("streak2").textContent=st;
   const ks=Object.keys(CATS).filter(k=>cat[k]);
   $("cats").innerHTML=ks.map(k=>{const p=Math.round(cat[k][0]/cat[k][1]*100);return `<div class="hb"><div class="top"><span><i class="dot" style="background:${CATS[k][1]}"></i>${esc(CATS[k][0])}</span><b>${p}%</b></div><div class="track"><div class="fill ${cls(p)}" style="width:${p}%"></div></div></div>`}).join("")||`<p class="muted" style="margin:0">Weli xog ma jirto.</p>`;
   const wst={};let bl=0;
@@ -365,8 +378,8 @@ function resolveCat(name,w){const L=name.toLowerCase();for(const[k,c]of Object.e
 function renderCats(){const L=custom.map((c,i)=>[c,i]).filter(([c])=>!c.h);
   $("catl").innerHTML=L.length?L.map(([c,i])=>`<div class="x" style="grid-template-columns:minmax(0,1fr) auto"><div><i class="dot" style="background:${esc(c.col)}"></i>${esc(c.n)} <span class="tag">· ${c.w?"waqti lumay":"faa'iido"}</span></div><button class="del" data-cdel="${i}" aria-label="Ka saar">×</button></div>`).join(""):`<p class="muted" style="margin:6px 0">Weli nooc cusub lama darin.</p>`}
 const saveSettings=()=>save("settings",{blocks,cats:custom});
-$("legend").innerHTML='<span>✓ = la qabtay (100%)</span><span>½ = qayb (50%)</span><span>✗ = lumay (0%)</span>';
-$("rows").addEventListener("click",e=>{const eb=e.target.closest("[data-eb]");if(eb){openB(blocks.find(x=>x.id===eb.dataset.eb));return}const g=e.target.closest(".gl");if(g){const bl=blocks.find(x=>x.id===g.dataset.gl);if(bl){$("xs1").value=bl.t;$("xe1").value=bl.e;$("xcn").value=(CATS[bl.c]||CATS.sk)[0];$("xcwl").hidden=true;go("diiwaan");setTimeout(()=>$("xt").focus(),350)}return}
+
+$("prows").addEventListener("click",e=>{const g=e.target.closest(".gl");if(g){const bl=blocks.find(x=>x.id===g.dataset.gl);if(bl){$("xs1").value=bl.t;$("xe1").value=bl.e;$("xcn").value=(CATS[bl.c]||CATS.sk)[0];$("xcwl").hidden=true;$("addf").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("xt").focus(),350)}return}
   const b=e.target.closest(".p");if(!b)return;const v=day(cur),id=b.dataset.b,val=Number(b.dataset.v);
   if(v.s[id]===val)delete v.s[id];else v.s[id]=val;saveDay(cur);render()});
 $("xs").addEventListener("change",e=>{const i=e.target.dataset.i;if(i==null)return;const v=day(cur);v.x[i].d=e.target.checked;saveDay(cur);render()});
