@@ -201,6 +201,7 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
       <datalist id="catlist"></datalist>
       <label class="chk" id="xcwl" hidden><input type="checkbox" id="xcw" checked> Nooc cusub: waa waqti lumay</label>
       <div class="two"><label class="lb" for="xs1">Bilow<input id="xs1" type="time" required></label><label class="lb" for="xe1">Dhammaad<input id="xe1" type="time" required></label></div>
+      <p class="muted" id="xdur" style="margin:0" aria-live="polite"></p>
       <button class="btn1">+ Ku dar</button>
     </form>
     <div class="card" style="gap:0">
@@ -361,7 +362,7 @@ function render(){
   $("arc").setAttribute("stroke",p<50?"#ff8a73":"#ffc93c");$("arc").setAttribute("stroke-opacity",p?1:0);
   $("gain").textContent=hm(sc?sc.got:0);$("lose").textContent=hm(sc?sc.lost:0);
   $("mark").textContent=(sc?sc.mk:0)+"/"+blocks.length;
-  const left=blocks.length-(sc?sc.mk:0);$("dialnote").innerHTML=!sc?"Calaamadee hawl kasta: <b>✓</b> la qabtay, <b>½</b> qayb, <b>✗</b> lumay.":left?`<b>${left}</b> hawl ayaa hadhay. Habeenkii ku dhammee.`:"Dhammaan hawlaha waa la calaamadeeyay. <b>Shaqo wanaagsan!</b>";
+  const left=blocks.length-(sc?sc.mk:0);$("dialnote").innerHTML=!blocks.length?(sc?`Faa'iido <b>${hm(sc.got)}</b> · lumay <b>${hm(sc.lost)}</b>. Jadwal ma jiro: ku dar ⚙ Dejinta (tab Qorshe).`:"Jadwal ma jiro. Ku dar hawlo ⚙ Dejinta (tab Qorshe), ama Diiwaanka wax ku geli."):!sc?"Calaamadee hawl kasta: <b>✓</b> la qabtay, <b>½</b> qayb, <b>✗</b> lumay.":left?`<b>${left}</b> hawl ayaa hadhay. Habeenkii ku dhammee.`:"Dhammaan hawlaha waa la calaamadeeyay. <b>Shaqo wanaagsan!</b>";
   $("headline").textContent=!sc?(cur===TODAY?"Maanta wali lama calaamadin":"Maalintan lama calaamadin"):p>=85?"Maalin heer sare ah":p>=70?"Maalin wanaagsan":p>=50?"Maalin dhexdhexaad ah":"Waqti badan ayaa lumay";
   $("rows").innerHTML=blocks.map(b=>{const s=v.s[b.id];const C=CATS[b.c]||CATS.sk;
     const L=(v.x||[]).filter(x=>x.d&&inBlock(x,b)).sort((a,c)=>a.s.localeCompare(c.s));
@@ -428,6 +429,8 @@ const g=e.target.closest(".gl");if(g){const bl=blocks.find(x=>x.id===g.dataset.g
   if(v.s[id]===val)delete v.s[id];else v.s[id]=val;saveDay(cur);render()});
 $("xs").addEventListener("change",e=>{const i=e.target.dataset.i;if(i==null)return;const v=day(cur);v.x[i].d=e.target.checked;saveDay(cur);render()});
 $("xs").addEventListener("click",e=>{const i=e.target.dataset.del;if(i==null)return;const v=day(cur);v.x.splice(Number(i),1);saveDay(cur);render()});
+const xdur=()=>{const a=$("xs1").value,b=$("xe1").value,el=$("xdur");if(!a||!b){el.textContent="";return}const m=mins(a,b);el.innerHTML=m>360?`<b style="color:var(--lostink)">Muddo: ${hm(m)}. Ma sax baa? Hubi AM / PM.</b>`:`Muddo: <b>${hm(m)}</b>`};
+$("xs1").addEventListener("input",xdur);$("xe1").addEventListener("input",xdur);
 $("addf").addEventListener("submit",e=>{e.preventDefault();const t=$("xt").value.trim();if(!t)return;const v=day(cur);const s1=$("xs1").value,e1=$("xe1").value;if(!s1||!e1)return;const cn=$("xcn").value.trim();if(!cn){$("xcn").focus();return}const ck=resolveCat(cn,$("xcw").checked);$("xcwl").hidden=true;(v.x||(v.x=[])).push({t,c:ck,s:s1,e:e1,m:mins(s1,e1),d:true});$("xt").value="";$("xs1").value=e1;$("xe1").value="";saveDay(cur);render()});
 $("note").addEventListener("input",()=>{day(cur).n=$("note").value;saveDay(cur)});
 $("prev").onclick=()=>{cur=add(cur,-1);render()};
@@ -581,7 +584,7 @@ $("plist").addEventListener("submit",e=>{e.preventDefault();const f=e.target;
   if(f.dataset.pa){const p=projects.find(x=>x.id===f.dataset.pa),v=f.querySelector("input").value.trim();if(p&&v){p.steps.push({n:v,d:false});saveProj();render()}return}
   if(f.dataset.pe){const p=projects.find(x=>x.id===f.dataset.pe);if(p){p.goal=+f.g.value||0;p.plan=+f.pm.value||0;p.inc=+f.pi.value||0;p.end=f.e.value||"";saveProj();render()}return}
   if(f.dataset.pl){const p=projects.find(x=>x.id===f.dataset.pl);if(!p)return;const t=f.t.value.trim(),v=+f.v.value||0,d=f.d.value||TODAY;if(!t)return;
-    if(p.k==="lacag"){if(!v)return;const l={d,t,a:v};if(f.o.value)l.o=1;p.logs.push(l)}else p.logs.push({d,t,m:v});saveProj();render()}});
+    if(p.k==="lacag"){if(!v)return;const l={d,t,a:v};if(f.o.value)l.o=1;p.logs.push(l)}else{p.logs.push({d,t,m:v});if(p.k==="gym"){p.att=p.att||{};p.att[d]=1}}saveProj();render()}});
 const VIEWS=["maanta","diiwaan","horumar","lumay","dejin"];
 function go(t){if(!VIEWS.includes(t))t="maanta";for(const v of VIEWS)$("v-"+v).hidden=v!==t;document.querySelectorAll(".tabs a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.t===t));document.querySelectorAll(".tabs a[aria-current]").forEach(a=>a.setAttribute("aria-current","page"));if(location.hash.slice(1)!==t)history.replaceState(null,"","#"+t);window.scrollTo(0,0)}
 let a11y=null;
