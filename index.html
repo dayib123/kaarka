@@ -152,6 +152,7 @@ details.set .card{margin-bottom:10px}
 .gc{aspect-ratio:1;min-height:30px;border:0;border-radius:8px;background:var(--soft);color:var(--mute);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{background:var(--lostbg);color:var(--lostink)}.gc.gf{opacity:.45}.gc.gt{outline:2px solid var(--g2);outline-offset:-2px}
 .fk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fk div{background:var(--soft);border-radius:14px;padding:10px 12px}.fk b{display:block;font-size:19px;font-weight:900;line-height:1.15;white-space:nowrap}.fk span{font-size:12px;color:var(--mute)}
+.fr{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.4}.fr li{background:var(--soft);border-radius:12px;padding:8px 12px;border-inline-start:4px solid var(--g2)}.fr li.ok{border-color:var(--ok)}.fr li.bad{border-color:var(--coral)}
 @media(prefers-reduced-motion:reduce){.fill,.wb .bar{transition:none}}
 </style>
 </head>
@@ -246,7 +247,10 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
       <div class="two"><label class="lb" for="ps1">Bilow<input id="ps1" type="date"></label><label class="lb" id="pel" for="pe1">Dhammaad<input id="pe1" type="date"></label></div>
       <label class="lb" id="pstl" for="pst">Tallaabooyinka (mid sadar kasta)<textarea id="pst" placeholder="Tallaabo 1&#10;Tallaabo 2&#10;Tallaabo 3"></textarea></label>
       <label class="lb" id="pdl" for="pdn" hidden>Inta maalmood<input id="pdn" type="number" min="1" max="366" value="30" inputmode="numeric"></label>
-      <label class="lb" id="pgl" for="pg" hidden>Hadafka lacagta ($)<input id="pg" type="number" min="1" step="1" inputmode="numeric" placeholder="[geli hadafkaaga]"></label>
+      <div id="pgl" hidden style="display:flex;flex-direction:column;gap:10px">
+        <div class="two"><label class="lb" for="pg">Hadafka ($)<input id="pg" type="number" min="1" step="1" inputmode="decimal" placeholder="tusaale 1000"></label><label class="lb" for="pb">Hadda kuu taal ($)<input id="pb" type="number" min="0" step="1" inputmode="decimal" placeholder="0"></label></div>
+        <div class="two"><label class="lb" for="pm">Bil kasta dhig ($)<input id="pm" type="number" min="0" step="1" inputmode="decimal" placeholder="tusaale 100"></label><label class="lb" for="pi">Dakhliga bishii ($)<input id="pi" type="number" min="0" step="1" inputmode="decimal" placeholder="ikhtiyaari"></label></div>
+      </div>
       <button class="btn1">Samee qorshaha</button>
       <button type="button" class="del" id="pfx" style="font-size:15px;align-self:flex-start">Jooji</button>
     </form>
@@ -474,7 +478,7 @@ function pstat(p){const L=p.logs||[],st=p.steps||[],sd=st.filter(x=>x.d).length,
   const left=p.end?Math.ceil((parse(p.end)-parse(TODAY))/864e5):null;const R={L,st,sd,mn,left,pct:0};
   if(p.k==="lacag"){let inn=0,out=0,mon=0;const ym=TODAY.slice(0,7);
     for(const l of L){const a=+l.a||0;if(l.o)out+=a;else inn+=a;if(l.d.slice(0,7)===ym)mon+=l.o?-a:a}
-    const bal=inn-out,rem=Math.max(0,(p.goal||0)-bal),ml=left!=null&&left>0?Math.max(1,Math.ceil(left/30.4)):null;
+    const bal=(+p.base||0)+inn-out,rem=Math.max(0,(p.goal||0)-bal),ml=left!=null&&left>0?Math.max(1,Math.ceil(left/30.4)):null;
     Object.assign(R,{inn,out,bal,rem,mon,need:ml?rem/ml:null,pct:p.goal?Math.max(0,Math.min(100,Math.round(bal/p.goal*100))):0})}
   else if(p.k==="gym"){const n=p.len||30,cells=[];let went=0,miss=0;
     for(let i=0;i<n;i++){const d=add(p.start,i),a=d>TODAY?null:gymAt(p,d);if(a===1)went++;else if(a===0)miss++;cells.push([d,a])}
@@ -485,6 +489,18 @@ function pstat(p){const L=p.logs||[],st=p.steps||[],sd=st.filter(x=>x.d).length,
   return R}
 const gymGrid=(p,S,click)=>`<div class="gg">${S.cells.map(([d,a],i)=>{const fut=d>TODAY,c=a===1?"g1":a===0?"g0":fut?"gf":"",lab=`Maalin ${i+1}, ${fdate(d)}: ${a===1?"tagay":a===0?"seegay":fut?"weli":"lama calaamadin"}`;
   return click&&!fut?`<button type="button" class="gc ${c} ${d===TODAY?"gt":""}" data-gy="${esc(p.id)}" data-d="${d}" aria-label="${lab}">${a===1?"✓":a===0?"✗":i+1}</button>`:`<span class="gc ${c} ${d===TODAY?"gt":""}" role="img" aria-label="${lab}">${a===1?"✓":a===0?"✗":i+1}</span>`}).join("")}</div>`;
+function finRules(p,S){const r=[];
+  if(S.rem<=0&&p.goal)r.push(`<li class="ok">Hadafka waa la gaaray. Hambalyo! ✓</li>`);
+  else{if(p.plan){const m=Math.ceil(S.rem/p.plan),d=parse(TODAY);d.setMonth(d.getMonth()+m);r.push(`<li>Haddii aad bil kasta dhigto <b>${money(p.plan)}</b>, hadafka waxaad gaaraysaa <b>${MON[d.getMonth()]} ${d.getFullYear()}</b> (${m} bilood).</li>`);
+      if(S.need!=null&&p.plan<S.need)r.push(`<li class="bad">Si aad waqtiga u gaarto, bishii waxaad u baahan tahay <b>${money(S.need)}</b>: ${money(S.need-p.plan)} ka badan qorshahaaga.</li>`)}
+    else if(S.need!=null)r.push(`<li>Si aad hadafka u gaarto ${fdate(p.end)}, bishii dhig <b>${money(S.need)}</b>.</li>`);
+    if(p.plan){const left=p.plan-S.mon;r.push(left>0?`<li>Bishan waxaa kuu hadhay <b>${money(left)}</b> si aad qorshaha bisha u buuxiso.</li>`:`<li class="ok">Qorshaha bishan waa la buuxiyay ✓</li>`)}}
+  if(p.inc){const sv=p.plan||S.mon;r.push(`<li><b>Xeerka 50/30/20</b> (dakhli ${money(p.inc)}): baahiyaha <b>${money(p.inc*.5)}</b> · rabitaanka <b>${money(p.inc*.3)}</b> · kayd <b>${money(p.inc*.2)}</b>.</li>`);
+    const pc=Math.round(sv/p.inc*100);r.push(pc>=20?`<li class="ok">Waxaad kaydinaysaa ${pc}% dakhligaaga: waa ka sarreeyaa 20% ✓</li>`:`<li class="bad">Waxaad kaydinaysaa ${pc}% kaliya. Isku day ${money(p.inc*.2)} bishii (20%).</li>`)}
+  if(S.out>0)r.push(`<li>Wixii laga bixiyay: <b>${money(S.out)}</b>. Kaydka ha ka bixin wax aan degdeg ahayn.</li>`);
+  r.push(`<li>Mushaharka marka uu soo dhaco, marka hore kaydka dhig, kadibna kharashka.</li>`);
+  return `<h3>Xeerarka lacagta</h3><ul class="fr">${r.join("")}</ul>
+  <form class="pe" data-pe="${esc(p.id)}" style="display:flex;flex-direction:column;gap:8px"><div class="two"><label class="lb">Hadafka ($)<input name="g" type="number" min="0" step="1" inputmode="decimal" value="${p.goal||""}"></label><label class="lb">Bil kasta dhig ($)<input name="pm" type="number" min="0" step="1" inputmode="decimal" value="${p.plan||""}"></label></div><div class="two"><label class="lb">Dakhliga bishii ($)<input name="pi" type="number" min="0" step="1" inputmode="decimal" value="${p.inc||""}"></label><label class="lb">Dhammaad<input name="e" type="date" value="${esc(p.end||"")}"></label></div><button class="btn2">Keydi isbeddelka</button></form>`}
 const subOf=(p,S)=>p.k==="lacag"?`${money(S.bal)} / ${p.goal?money(p.goal):"hadaf la'aan"} · hadhay ${money(S.rem)}`:p.k==="gym"?`Tagay <b>${S.went}</b> · Seegay <b>${S.miss}</b> · ${S.n-S.past} maalmood ayaa hadhay`:`${S.sd}/${S.st.length} tallaabo · ${hm(S.mn)} shaqo`;
 function renderProj(){
   $("plist").innerHTML=projects.length?projects.map(p=>{const S=pstat(p),open=popen===p.id,tl=S.L.filter(l=>l.d===TODAY);
@@ -495,7 +511,7 @@ function renderProj(){
       const logList=`<h3>Diiwaanka qorshaha</h3>${logs.length?logs.map(([l,i])=>`<div class="lg"><span class="dd">${l.d===TODAY?"Maanta":esc(fdate(l.d))}</span><span>${esc(l.t)}${l.m?` · <b>${hm(l.m)}</b>`:""}${l.a?` · <b style="color:${l.o?"var(--lostink)":"var(--ok)"}">${l.o?"−":"+"}${money(+l.a)}</b>`:""}</span><button class="del" data-pd="${esc(p.id)}" data-i="${i}" aria-label="Tirtir">×</button></div>`).join(""):`<p class="muted" style="margin:0">Weli wax lama gelin.</p>`}`;
       let top="",form="";
       if(p.k==="lacag"){
-        top=`<div class="fk"><div><b>${money(S.bal)}</b><span>Haraaga kaydka</span></div><div><b>${money(S.mon)}</b><span>Bishan</span></div><div><b>${S.need!=null?money(S.need):"–"}</b><span>Loo baahan yahay bishii</span></div><div><b>${money(S.out)}</b><span>Wixii laga bixiyay</span></div></div>`;
+        top=`<div class="fk"><div><b>${money(S.bal)}</b><span>Haraaga kaydka</span></div><div><b>${money(S.mon)}</b><span>Bishan</span></div><div><b>${S.need!=null?money(S.need):"–"}</b><span>Loo baahan yahay bishii</span></div><div><b>${money(S.out)}</b><span>Wixii laga bixiyay</span></div></div>${finRules(p,S)}`;
         form=`<h3>Geli lacag</h3><form class="plog" data-pl="${esc(p.id)}" style="display:flex;flex-direction:column;gap:8px">
           <div class="two"><select name="o" aria-label="Nooca"><option value="">+ Dhigasho</option><option value="1">− Ka bixid</option></select><input name="v" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Lacagta ($)" required aria-label="Lacagta"></div>
           <input name="t" placeholder="Sababta: mushahar, gunno, xaalad degdeg ah..." required aria-label="Sababta">
@@ -524,15 +540,16 @@ function renderProj(){
     ${items||(p.k==="gym"?"":`<span class="tag">${cur===TODAY?"Maanta":"Maalintan"} wax lama gelin</span>`)}</div>`}).join("");
 }
 const TPL={pm:{n:"Project Management (Google PM Certificate)",k:"xirfad",s:"2027-04-01",e:"2027-09-30",st:"Course 1: Foundations of Project Management\nCourse 2: Project Initiation\nCourse 3: Project Planning\nCourse 4: Project Execution\nCourse 5: Agile Project Management\nCourse 6: Capstone\nShahaadada la qaatay"},
-  lacag:{n:"Lacag kayd (gurmad 3 bilood)",k:"lacag",s:"2027-01-01",e:"2027-12-31",st:""},
+  lacag:{n:"",k:"lacag",s:"2027-01-01",e:"2027-12-31",st:""},
   gym:{n:"Gym: 30 maalmood",k:"gym",s:TODAY,e:"",st:"",len:30}};
 const pkSync=()=>{const k=$("pk").value;$("pgl").hidden=k!=="lacag";$("pdl").hidden=k!=="gym";$("pel").hidden=k==="gym";$("pstl").hidden=k==="lacag"||k==="gym"};
 $("pnew").onclick=()=>{$("pf").hidden=false;$("pn").focus()};
 $("pfx").onclick=()=>{$("pf").hidden=true};
 $("pk").onchange=pkSync;
-$("pf").addEventListener("click",e=>{const t=e.target.dataset.tpl;if(!t)return;const T=TPL[t];$("pn").value=T.n;$("pk").value=T.k;$("ps1").value=T.s;$("pe1").value=T.e;$("pst").value=T.st;if(T.len)$("pdn").value=T.len;pkSync();(t==="lacag"?$("pg"):$("pn")).focus()});
+$("pf").addEventListener("click",e=>{const t=e.target.dataset.tpl;if(!t)return;const T=TPL[t];$("pn").value=T.n;$("pk").value=T.k;$("ps1").value=T.s;$("pe1").value=T.e;$("pst").value=T.st;if(T.len)$("pdn").value=T.len;pkSync();(t==="lacag"?$("pn"):$("pn")).focus();$("pn").placeholder=t==="lacag"?"Magaca: tusaale Gurmad, Gaari, Guri, Hajj...":"Magaca qorshaha"});
 $("pf").addEventListener("submit",e=>{e.preventDefault();const n=$("pn").value.trim();if(!n)return;const k=$("pk").value,start=$("ps1").value||TODAY,len=Math.max(1,Math.min(366,+$("pdn").value||30));
   const p={id:"p"+Date.now().toString(36),n,k,start,end:k==="gym"?add(start,len-1):($("pe1").value||""),steps:k==="lacag"||k==="gym"?[]:$("pst").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>({n:x,d:false})),goal:k==="lacag"?(+$("pg").value||0):0,logs:[]};
+  if(k==="lacag"){p.base=+$("pb").value||0;p.plan=+$("pm").value||0;p.inc=+$("pi").value||0}
   if(k==="gym"){p.len=len;p.att={}}
   projects.push(p);popen=p.id;saveProj();$("pf").reset();$("pf").hidden=true;pkSync();renderProj()});
 $("plist").addEventListener("click",e=>{const po=e.target.closest("[data-po]");if(po){popen=popen===po.dataset.po?null:po.dataset.po;renderProj();return}
@@ -543,6 +560,7 @@ $("plist").addEventListener("click",e=>{const po=e.target.closest("[data-po]");i
 $("plist").addEventListener("change",e=>{const c=e.target.closest("[data-ps]");if(!c)return;const p=projects.find(x=>x.id===c.dataset.ps);if(p){p.steps[+c.dataset.i].d=c.checked;saveProj();render()}});
 $("plist").addEventListener("submit",e=>{e.preventDefault();const f=e.target;
   if(f.dataset.pa){const p=projects.find(x=>x.id===f.dataset.pa),v=f.querySelector("input").value.trim();if(p&&v){p.steps.push({n:v,d:false});saveProj();render()}return}
+  if(f.dataset.pe){const p=projects.find(x=>x.id===f.dataset.pe);if(p){p.goal=+f.g.value||0;p.plan=+f.pm.value||0;p.inc=+f.pi.value||0;p.end=f.e.value||"";saveProj();render()}return}
   if(f.dataset.pl){const p=projects.find(x=>x.id===f.dataset.pl);if(!p)return;const t=f.t.value.trim(),v=+f.v.value||0,d=f.d.value||TODAY;if(!t)return;
     if(p.k==="lacag"){if(!v)return;const l={d,t,a:v};if(f.o.value)l.o=1;p.logs.push(l)}else p.logs.push({d,t,m:v});saveProj();render()}});
 const VIEWS=["maanta","diiwaan","horumar","lumay","dejin"];
