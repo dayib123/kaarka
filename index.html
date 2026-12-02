@@ -74,6 +74,8 @@ main .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap
 .fill.low{background:var(--lost)}.fill.mid{background:var(--part)}
 #nc[hidden]{display:none!important}
 #waste .b{grid-template-columns:0 minmax(0,1fr) 5.5em}
+[hidden]{display:none!important}
+.wbtn{all:unset;cursor:pointer;font-weight:600;display:block}.wbtn:focus-visible{outline:3px solid var(--part)}
 .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .kp div{background:var(--bg);border-radius:12px;padding:10px 12px}
@@ -134,6 +136,13 @@ form.add{grid-template-columns:minmax(0,1fr)}form.add .tm{grid-template-columns:
     <section class="panel">
       <h2>Jadwalka maanta</h2>
       <div class="legend" id="legend"></div>
+      <button class="gl" id="bnew" type="button" style="margin:0 0 10px">+ Ku dar hawl jadwal ah</button>
+      <form id="bf" hidden class="add" style="grid-template-columns:minmax(0,1fr);margin:0 0 12px;background:var(--bg);padding:12px;border-radius:12px">
+        <input id="bn" placeholder="Magaca hawsha: qor wax kasta" required aria-label="Magaca hawsha">
+        <input id="bc" list="catlist" placeholder="Nooca (qor ama dooro)" autocomplete="off" aria-label="Nooca hawsha">
+        <div class="tm"><div><label for="bt">Bilow</label><input id="bt" type="time" required></div><div><label for="be">Dhammaad</label><input id="be" type="time" required></div><button class="solid2" style="align-self:end">Keydi</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="del" id="bdel" hidden style="font-size:15px;color:var(--lost)">Tirtir hawshan</button><button type="button" class="del" id="bx" style="font-size:15px">Jooji</button></div>
+      </form>
       <div id="rows"></div>
     </section>
     <section class="panel">
@@ -143,12 +152,9 @@ form.add{grid-template-columns:minmax(0,1fr)}form.add .tm{grid-template-columns:
       <div class="sum" id="xsum"></div>
       <form class="add" id="addf">
         <input id="xt" placeholder="Maxaad qabatay? tusaale: Excel Pivot Tables baray" required>
-        <select id="xc" aria-label="Nooca hawsha"></select>
-        <div id="nc" hidden style="grid-column:1/-1;background:var(--bg);border-radius:12px;padding:12px;display:grid;gap:8px">
-          <input id="ncn" placeholder="Magaca nooca cusub, tusaale: TikTok">
-          <label style="display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" id="ncw" checked style="width:22px;height:22px;min-height:0;flex:none"> Waa waqti lumay</label>
-          <div style="display:flex;gap:8px"><button type="button" class="solid2" id="ncok">Keydi nooca</button><button type="button" class="del" id="ncx" style="font-size:15px">Jooji</button></div>
-        </div>
+        <input id="xcn" list="catlist" placeholder="Nooca: qor wax kasta (tusaale TikTok)" autocomplete="off" aria-label="Nooca hawsha">
+        <datalist id="catlist"></datalist>
+        <label id="xcwl" hidden style="grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" id="xcw" checked style="width:22px;height:22px;min-height:0;flex:none"> Nooc cusub: waa waqti lumay</label>
         <div class="tm"><div><label for="xs1">Bilow</label><input id="xs1" type="time" required></div><div><label for="xe1">Dhammaad</label><input id="xe1" type="time" required></div><button class="solid2" style="align-self:end">+ Ku dar</button></div>
       </form>
     </section>
@@ -265,7 +271,7 @@ function render(){
   $("headline").textContent=!sc?(cur===TODAY?"Kaarka Nolosha: maanta wali lama calaamadin":"Kaarka Nolosha: maalintan lama calaamadin"):p>=85?"Maalin heer sare ah: "+p+"%":p>=70?"Maalin wanaagsan: "+p+"%":p>=50?"Maalin dhexdhexaad ah: "+p+"%":"Waqti badan ayaa lumay: "+p+"%";
   $("rows").innerHTML=blocks.map(b=>{const s=v.s[b.id];const C=CATS[b.c]||CATS.sk;
     return `<div class="row ${s===0?"lost":""}"><div class="time">${esc(b.t)}<small>– ${esc(b.e)}</small></div>
-    <div><div class="what">${esc(b.n)}</div><span class="tag"><i class="dot" style="background:${C[1]}"></i>${esc(C[0])} · ${hm(mins(b.t,b.e))}</span>${(()=>{const L=(v.x||[]).filter(x=>x.d&&inBlock(x,b)).sort((a,c)=>a.s.localeCompare(c.s));
+    <div><button class="what wbtn" data-eb="${esc(b.id)}" aria-label="Beddel ${esc(b.n)}">${esc(b.n)} <span class="tag">✎</span></button><span class="tag"><i class="dot" style="background:${C[1]}"></i>${esc(C[0])} · ${hm(mins(b.t,b.e))}</span>${(()=>{const L=(v.x||[]).filter(x=>x.d&&inBlock(x,b)).sort((a,c)=>a.s.localeCompare(c.s));
       return `<ul class="inlog">${L.length?L.map(x=>`<li style="border-color:${(CATS[x.c]||CATS.sk)[1]}"><b>${esc(x.s)}–${esc(x.e)}</b>${esc(x.t)}</li>`).join(""):`<li class="no">Waqtigan wax lama gelin.</li>`}</ul>`})()}<button class="gl" data-gl="${esc(b.id)}">+ Geli wixii aad qabatay</button></div>
     <div class="punch">${[[1,"✓","v1","Waa la qabtay"],[0.5,"½","v5","Qayb ahaan"],[0,"✗","v0","Waa lumay"]].map(([val,l,k,a])=>`<button class="p ${k}" data-b="${esc(b.id)}" data-v="${val}" aria-pressed="${s===val}" aria-label="${a}">${l}</button>`).join("")}</div></div>`}).join("");
   const xs=v.x||[];
@@ -307,19 +313,19 @@ function renderEd(){renderCats();
 }
 const saveBlocks=()=>{blocks.sort((a,b)=>a.t.localeCompare(b.t));saveSettings();render()};
 
-function fillXc(){const cv=$("xc").value,E=Object.entries(CATS).filter(([k,c])=>!c[3]);
-  $("xc").innerHTML=`<optgroup label="Waqti faa'iido leh">${E.filter(([k,c])=>!c[2]).map(([k,c])=>`<option value="${k}">${esc(c[0])}</option>`).join("")}</optgroup><optgroup label="Waqti lumay">${E.filter(([k,c])=>c[2]).map(([k,c])=>`<option value="${k}">${esc(c[0])}</option>`).join("")}</optgroup><option value="__new">+ Nooc cusub…</option>`;
-  if(CATS[cv]&&!CATS[cv][3])$("xc").value=cv}
+function fillXc(){$("catlist").innerHTML=Object.values(CATS).filter(c=>!c[3]).map(c=>`<option value="${esc(c[0])}"></option>`).join("")}
+function resolveCat(name,w){const L=name.toLowerCase();for(const[k,c]of Object.entries(CATS))if(c[0].toLowerCase()===L){const cu=custom.find(x=>x.k===k);if(cu&&cu.h){cu.h=false;buildCats();saveSettings()}return k}
+  const k="c"+Date.now().toString(36)+Math.floor(Math.random()*99);custom.push({k,n:name,col:PAL[custom.length%PAL.length],w:!!w});buildCats();saveSettings();return k}
 function renderCats(){const L=custom.map((c,i)=>[c,i]).filter(([c])=>!c.h);
   $("catl").innerHTML=L.length?L.map(([c,i])=>`<div class="x" style="grid-template-columns:minmax(0,1fr) auto"><div><i class="dot" style="background:${esc(c.col)}"></i>${esc(c.n)} <span class="tag">· ${c.w?"waqti lumay":"faa'iido"}</span></div><button class="del" data-cdel="${i}" aria-label="Ka saar">×</button></div>`).join(""):`<p class="empty">Weli nooc cusub lama darin.</p>`}
 const saveSettings=()=>save("settings",{blocks,cats:custom});
 $("legend").innerHTML='<span>✓ = la qabtay (100%)</span><span>½ = qayb (50%)</span><span>✗ = lumay (0%)</span>';
-$("rows").addEventListener("click",e=>{const g=e.target.closest(".gl");if(g){const bl=blocks.find(x=>x.id===g.dataset.gl);if(bl){$("xs1").value=bl.t;$("xe1").value=bl.e;$("xc").value=bl.c;$("addf").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("xt").focus(),350)}return}
+$("rows").addEventListener("click",e=>{const eb=e.target.closest("[data-eb]");if(eb){openB(blocks.find(x=>x.id===eb.dataset.eb));return}const g=e.target.closest(".gl");if(g){const bl=blocks.find(x=>x.id===g.dataset.gl);if(bl){$("xs1").value=bl.t;$("xe1").value=bl.e;$("xcn").value=(CATS[bl.c]||CATS.sk)[0];$("xcwl").hidden=true;$("addf").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("xt").focus(),350)}return}
   const b=e.target.closest(".p");if(!b)return;const v=day(cur),id=b.dataset.b,val=Number(b.dataset.v);
   if(v.s[id]===val)delete v.s[id];else v.s[id]=val;saveDay(cur);render()});
 $("xs").addEventListener("change",e=>{const i=e.target.dataset.i;if(i==null)return;const v=day(cur);v.x[i].d=e.target.checked;saveDay(cur);render()});
 $("xs").addEventListener("click",e=>{const i=e.target.dataset.del;if(i==null)return;const v=day(cur);v.x.splice(Number(i),1);saveDay(cur);render()});
-$("addf").addEventListener("submit",e=>{e.preventDefault();const t=$("xt").value.trim();if(!t)return;const v=day(cur);const s1=$("xs1").value,e1=$("xe1").value;if(!s1||!e1)return;(v.x||(v.x=[])).push({t,c:$("xc").value,s:s1,e:e1,m:mins(s1,e1),d:true});$("xt").value="";$("xs1").value=e1;$("xe1").value="";saveDay(cur);render()});
+$("addf").addEventListener("submit",e=>{e.preventDefault();const t=$("xt").value.trim();if(!t)return;const v=day(cur);const s1=$("xs1").value,e1=$("xe1").value;if(!s1||!e1)return;const cn=$("xcn").value.trim();if(!cn){$("xcn").focus();return}const ck=resolveCat(cn,$("xcw").checked);$("xcwl").hidden=true;(v.x||(v.x=[])).push({t,c:ck,s:s1,e:e1,m:mins(s1,e1),d:true});$("xt").value="";$("xs1").value=e1;$("xe1").value="";saveDay(cur);render()});
 $("note").addEventListener("input",()=>{day(cur).n=$("note").value;saveDay(cur)});
 $("prev").onclick=()=>{cur=add(cur,-1);render()};
 $("next").onclick=()=>{if(cur<TODAY){cur=add(cur,1);render()}};
@@ -327,13 +333,16 @@ $("today").onclick=()=>{cur=TODAY;render()};
 $("eds").addEventListener("change",e=>{const i=e.target.dataset.i;if(i==null)return;blocks[i][e.target.dataset.k]=e.target.value;saveBlocks();renderEd()});
 $("eds").addEventListener("click",e=>{const i=e.target.dataset.rm;if(i==null)return;blocks.splice(Number(i),1);saveBlocks();renderEd()});
 $("addb").onclick=()=>{blocks.push({id:"b"+Date.now(),t:"20:00",e:"20:30",n:"Hawl cusub",c:"sk"});saveBlocks();renderEd()};
-let lastXc="sk";
-$("xc").addEventListener("focus",()=>{if($("xc").value!=="__new")lastXc=$("xc").value});
-$("xc").addEventListener("change",()=>{if($("xc").value==="__new"){$("xc").value=lastXc;$("nc").hidden=false;$("ncn").focus()}else lastXc=$("xc").value});
-$("ncx").onclick=()=>{$("nc").hidden=true;$("ncn").value=""};
-$("ncok").onclick=()=>{const n=$("ncn").value.trim();if(!n){$("ncn").focus();return}
-  const k="c"+Date.now().toString(36);custom.push({k,n,col:PAL[custom.length%PAL.length],w:$("ncw").checked});buildCats();saveSettings();
-  $("nc").hidden=true;$("ncn").value="";render();renderEd();$("xc").value=k;lastXc=k;$("xt").focus()};
+$("xcn").addEventListener("input",()=>{const v=$("xcn").value.trim().toLowerCase();$("xcwl").hidden=!v||Object.values(CATS).some(c=>!c[3]&&c[0].toLowerCase()===v)});
+let bEdit=null;
+const openB=b=>{bEdit=b?b.id:null;$("bn").value=b?b.n:"";$("bc").value=b?(CATS[b.c]||CATS.sk)[0]:"";$("bt").value=b?b.t:"";$("be").value=b?b.e:"";$("bdel").hidden=!b;$("bf").hidden=false;$("bf").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("bn").focus(),300)};
+$("bnew").onclick=()=>openB(null);
+$("bx").onclick=()=>{$("bf").hidden=true};
+$("bf").addEventListener("submit",e=>{e.preventDefault();const n=$("bn").value.trim(),t=$("bt").value,en=$("be").value;if(!n||!t||!en)return;
+  const c=$("bc").value.trim()?resolveCat($("bc").value.trim(),false):"sk";
+  if(bEdit){const b=blocks.find(x=>x.id===bEdit);if(b)Object.assign(b,{n,t,e:en,c})}else blocks.push({id:"b"+Date.now(),t,e:en,n,c});
+  $("bf").hidden=true;saveBlocks();renderEd()});
+$("bdel").onclick=()=>{if(!bEdit)return;blocks=blocks.filter(x=>x.id!==bEdit);const v=day(cur);delete v.s[bEdit];$("bf").hidden=true;saveBlocks();renderEd()};
 $("catf").addEventListener("submit",e=>{e.preventDefault();const n=$("cn").value.trim();if(!n)return;
   custom.push({k:"c"+Date.now().toString(36),n,col:PAL[custom.length%PAL.length],w:$("cw").checked});buildCats();$("cn").value="";saveSettings();render();renderEd()});
 $("catl").addEventListener("click",e=>{const i=e.target.dataset.cdel;if(i==null)return;custom[i].h=true;buildCats();saveSettings();render();renderEd()});
