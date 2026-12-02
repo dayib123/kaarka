@@ -133,6 +133,21 @@ label.lb{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--m
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px;text-decoration:none;color:#9aa6c4;font-size:11px;border-radius:18px}
 .tabs a[aria-current=page]{color:var(--sun);font-weight:800}
 .tabs svg{width:22px;height:22px}
+.pj{background:var(--card);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.pjh{all:unset;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pjh:focus-visible{outline:3px solid var(--sun)}
+.pjh b{font-size:16px;font-weight:800;line-height:1.25}.pjh .pp{font-size:20px;font-weight:900;color:var(--g2);white-space:nowrap}
+.pjd{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+.pjd h3{margin:0;font-size:14px;font-weight:800}
+.lg{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.lg .dd{font-size:12px;color:var(--mute);font-weight:700}
+.tpl{display:flex;gap:8px;flex-wrap:wrap}.tpl button{min-height:40px;padding:0 12px;border-radius:12px;border:0;background:var(--soft);color:var(--g2);font-weight:700;cursor:pointer;font-size:14px}
+details.set>summary{cursor:pointer;font-weight:800;min-height:48px;display:flex;align-items:center;gap:8px;list-style:none;background:var(--card);border-radius:18px;padding:0 16px}
+details.set>summary::-webkit-details-marker{display:none}
+details.set[open]>summary{margin-bottom:10px}
+details.set .card{margin-bottom:10px}
+.mp{display:flex;flex-direction:column;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.mp:first-of-type{border-top:0}
+.mp .top{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:700}
 @media(prefers-reduced-motion:reduce){.fill,.wb .bar{transition:none}}
 </style>
 </head>
@@ -163,6 +178,7 @@ label.lb{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--m
     <div class="shead"><h2>Jadwalka</h2><span class="muted"><span id="mark">0/0</span> la calaamadeeyay · xariiq <span id="streak2">0</span></span></div><span class="muted" id="span" hidden></span>
     <p class="muted" style="margin:0">Calaamadaynta iyo qorista waxaa laga sameeyaa tab-ka <b>Diiwaan</b>.</p>
     <div id="rows" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="card" id="mpc" hidden style="gap:0"><div class="shead" style="padding-bottom:6px"><h2>Qorshayaasha</h2><span class="muted">horumarka</span></div><div id="mproj"></div></div>
   </div>
 </section>
 
@@ -214,8 +230,23 @@ label.lb{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--m
 </section>
 
 <section class="view" id="v-dejin" hidden>
-  <header class="hd"><span class="sub">Jadwalka, noocyada iyo kaydka</span><h1>Dejinta</h1></header>
+  <header class="hd"><span class="sub">Mashaariicda waqtiga dheer</span><h1>Qorshayaasha</h1></header>
   <div class="body">
+    <div id="plist" style="display:flex;flex-direction:column;gap:10px"></div>
+    <button class="btnd" id="pnew" type="button">+ Qorshe cusub</button>
+    <form id="pf" hidden class="card">
+      <h2>Qorshe cusub</h2>
+      <div class="tpl"><span class="muted" style="align-self:center">Tusaale:</span><button type="button" data-tpl="pm">Project Management</button><button type="button" data-tpl="lacag">Lacag kayd</button></div>
+      <input id="pn" placeholder="Magaca qorshaha" required aria-label="Magaca qorshaha">
+      <select id="pk" aria-label="Nooca qorshaha"><option value="xirfad">Xirfad (skill)</option><option value="lacag">Lacag kayd</option><option value="kale">Kale</option></select>
+      <div class="two"><label class="lb" for="ps1">Bilow<input id="ps1" type="date"></label><label class="lb" for="pe1">Dhammaad<input id="pe1" type="date"></label></div>
+      <label class="lb" id="pstl" for="pst">Tallaabooyinka (mid sadar kasta)<textarea id="pst" placeholder="Tallaabo 1&#10;Tallaabo 2&#10;Tallaabo 3"></textarea></label>
+      <label class="lb" id="pgl" for="pg" hidden>Hadafka lacagta ($)<input id="pg" type="number" min="1" step="1" inputmode="numeric" placeholder="[geli hadafkaaga]"></label>
+      <button class="btn1">Samee qorshaha</button>
+      <button type="button" class="del" id="pfx" style="font-size:15px;align-self:flex-start">Jooji</button>
+    </form>
+    <details class="set"><summary>⚙ Dejinta: jadwalka, noocyada iyo kaydka</summary>
+
     <div class="card" style="gap:0">
       <h2 style="font-size:17px;margin-bottom:8px">Jadwalka maalinta</h2>
       <button class="btnd" id="bnew" type="button" style="margin-bottom:8px">+ Ku dar hawl jadwal ah</button>
@@ -244,6 +275,7 @@ label.lb{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--m
       <div class="two"><button class="btn1" id="exp">Soo deji kayd</button><label class="btn2">Soo celi kayd<input type="file" id="imp" accept="application/json,.json" hidden></label></div>
       <p class="status" id="status">Xogta waa la soo raraya…</p>
     </div>
+    </details>
   </div>
 </section>
 
@@ -253,7 +285,7 @@ label.lb{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--m
   <a href="#diiwaan" data-t="diiwaan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Diiwaan</a>
   <a href="#horumar" data-t="horumar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Horumar</a>
   <a href="#lumay" data-t="lumay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Lumay</a>
-  <a href="#dejin" data-t="dejin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6"/></svg>Dejin</a>
+  <a href="#dejin" data-t="dejin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Qorshe</a>
 </div></nav>
 <script>
 {
@@ -339,7 +371,7 @@ function render(){
   $("xtot").textContent=ks2.length?"Wadar: "+hm(gG+gW):"";
   const last=ord.length?ord[ord.length-1][0].e:"";if(!$("xs1").value&&last)$("xs1").value=last;
   if(document.activeElement!==$("note"))$("note").value=v.n||"";
-  stats();
+  stats();renderProj();
 }
 function stats(){
   let w="";for(let i=6;i>=0;i--){const d=add(cur,-i),s=score(d),dt=parse(d);
@@ -410,20 +442,74 @@ $("reset").onclick=()=>{blocks=DEF.map(b=>({...b}));saveBlocks();renderEd()};
 function local(){
   $("status").textContent="Xogtu waxay si toos ah ugu keydsan tahay taleefankan.";
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith("kn-"))continue;const v=JSON.parse(localStorage.getItem(k));
-    if(k==="kn-settings"){if(v.blocks)blocks=v.blocks;if(Array.isArray(v.cats)){custom=v.cats;buildCats()}}else if(k.startsWith("kn-day-"))days[k.slice(7)]=v}}catch(e){}
+    if(k==="kn-settings"){if(v.blocks)blocks=v.blocks;if(Array.isArray(v.cats)){custom=v.cats;buildCats()}}else if(k==="kn-projects"){projects=Array.isArray(v.list)?v.list:[]}else if(k.startsWith("kn-day-"))days[k.slice(7)]=v}}catch(e){}
   render();renderEd();
 }
-$("exp").onclick=()=>{const data=JSON.stringify({app:"kaarka",v:1,blocks,cats:custom,days},null,1);
+$("exp").onclick=()=>{const data=JSON.stringify({app:"kaarka",v:2,blocks,cats:custom,projects,days},null,1);
   const b=new Blob([data],{type:"application/json"}),a=document.createElement("a");
   a.href=URL.createObjectURL(b);a.download="kaarka-kayd-"+TODAY+".json";document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);$("status").textContent="Kaydka waa la soo dejiyay."};
 $("imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;
   try{const v=JSON.parse(await f.text());if(v.app!=="kaarka")throw 0;
-    if(Array.isArray(v.cats)){custom=v.cats;buildCats()}if(Array.isArray(v.blocks)&&v.blocks.length)blocks=v.blocks;saveSettings();
+    if(Array.isArray(v.cats)){custom=v.cats;buildCats()}if(Array.isArray(v.blocks)&&v.blocks.length)blocks=v.blocks;saveSettings();if(Array.isArray(v.projects)){projects=v.projects;saveProj()}
     for(const[d,val]of Object.entries(v.days||{})){if(/^\d{4}-\d\d-\d\d$/.test(d)){days[d]=val;save("day-"+d,val)}}
     render();renderEd();$("status").textContent="Kaydka waa la soo celiyay."}
   catch(err){$("status").textContent="Faylkan ma aha kayd Kaarka ah."}
   e.target.value=""};
+
+let projects=[],popen=null;
+const saveProj=()=>save("projects",{list:projects});
+const KL={xirfad:"Xirfad",lacag:"Lacag kayd",kale:"Qorshe"};
+const pstat=p=>{const L=p.logs||[],mn=L.reduce((a,l)=>a+(+l.m||0),0),am=L.reduce((a,l)=>a+(+l.a||0),0),st=p.steps||[],sd=st.filter(x=>x.d).length;
+  const pct=p.k==="lacag"?(p.goal?Math.min(100,Math.round(am/p.goal*100)):0):(st.length?Math.round(sd/st.length*100):0);
+  const left=p.end?Math.ceil((parse(p.end)-parse(TODAY))/864e5):null;return{L,mn,am,st,sd,pct,left}};
+const money=n=>"$"+(Math.round(n*100)/100).toLocaleString("en-US");
+const fdate=d=>{const x=parse(d);return x.getDate()+" "+MON[x.getMonth()]};
+function renderProj(){
+  $("plist").innerHTML=projects.length?projects.map(p=>{const S=pstat(p),open=popen===p.id,tl=S.L.filter(l=>l.d===TODAY);
+    const sub=p.k==="lacag"?`${money(S.am)} / ${p.goal?money(p.goal):"hadaf la'aan"} la kaydiyay`:`${S.sd}/${S.st.length} tallaabo · ${hm(S.mn)} shaqo`;
+    const when=S.left==null?"":S.left>=0?` · ${S.left} maalmood ayaa hadhay`:" · waqtigii waa dhammaaday";
+    let det="";
+    if(open){
+      const steps=p.k==="lacag"?"":`<h3>Tallaabooyinka</h3>${S.st.map((x,i)=>`<label class="chk"><input type="checkbox" data-ps="${esc(p.id)}" data-i="${i}" ${x.d?"checked":""}> ${x.d?`<s>${esc(x.n)}</s>`:esc(x.n)}</label>`).join("")||`<p class="muted" style="margin:0">Weli tallaabo ma jirto.</p>`}
+        <form class="pa" data-pa="${esc(p.id)}" style="display:flex;gap:6px"><input placeholder="Tallaabo cusub" aria-label="Tallaabo cusub" required><button class="btn1" style="min-height:44px;flex:none">+</button></form>`;
+      const logs=[...S.L.map((l,i)=>[l,i])].sort((a,b)=>b[0].d.localeCompare(a[0].d)||b[1]-a[1]).slice(0,40);
+      det=`<div class="pjd">${steps}
+        <h3>Geli horumarka</h3>
+        <form class="plog" data-pl="${esc(p.id)}" style="display:flex;flex-direction:column;gap:8px">
+          <input name="t" placeholder="${p.k==="lacag"?"Xagee ka timid? (tusaale: mushaharka)":"Maxaad qabatay? (tusaale: Course 1, Module 2)"}" required aria-label="Waxa aad qabatay">
+          <div class="two"><input name="v" type="number" min="0" step="${p.k==="lacag"?"0.01":"5"}" inputmode="decimal" placeholder="${p.k==="lacag"?"Lacagta ($)":"Daqiiqado"}" aria-label="${p.k==="lacag"?"Lacagta":"Daqiiqado"}"><input name="d" type="date" value="${TODAY}" max="${TODAY}" aria-label="Taariikhda"></div>
+          <button class="btn1">+ Geli</button></form>
+        <h3>Diiwaanka qorshaha</h3>
+        ${logs.length?logs.map(([l,i])=>`<div class="lg"><span class="dd">${l.d===TODAY?"Maanta":esc(fdate(l.d))}</span><span>${esc(l.t)}${l.m?` · <b>${hm(l.m)}</b>`:""}${l.a?` · <b>${money(l.a)}</b>`:""}</span><button class="del" data-pd="${esc(p.id)}" data-i="${i}" aria-label="Tirtir">×</button></div>`).join(""):`<p class="muted" style="margin:0">Weli wax lama gelin.</p>`}
+        <button type="button" class="del" data-pdel="${esc(p.id)}" style="font-size:14px;color:var(--lostink);align-self:flex-start">Tirtir qorshahan</button></div>`}
+    return `<div class="pj"><button class="pjh" data-po="${esc(p.id)}" aria-expanded="${open}"><div><b>${esc(p.n)}</b><br><span class="tag">${KL[p.k]||"Qorshe"}${when}</span></div><span class="pp">${S.pct}%</span></button>
+      <div class="track"><div class="fill" style="width:${S.pct}%"></div></div>
+      <span class="tag">${sub}${tl.length?` · <b style="color:var(--ink)">Maanta: ${tl.length} gelin</b>`:""}</span>${det}</div>`}).join("")
+    :`<p class="muted" style="margin:0">Weli qorshe ma jiro. Taabo <b>+ Qorshe cusub</b>, ama ka bilow tusaale.</p>`;
+  $("mpc").hidden=!projects.length;
+  $("mproj").innerHTML=projects.map(p=>{const S=pstat(p),tl=S.L.filter(l=>l.d===cur);
+    return `<div class="mp"><div class="top"><span>${esc(p.n)}</span><span>${S.pct}%</span></div><div class="track"><div class="fill" style="width:${S.pct}%"></div></div>
+    ${tl.length?`<ul class="inlog">${tl.map(l=>`<li style="border-color:var(--g2)">${esc(l.t)}${l.m?` · <b>${hm(l.m)}</b>`:""}${l.a?` · <b>${money(l.a)}</b>`:""}</li>`).join("")}</ul>`:`<span class="tag">${cur===TODAY?"Maanta":"Maalintan"} wax lama gelin</span>`}</div>`}).join("");
+}
+const TPL={pm:{n:"Project Management (Google PM Certificate)",k:"xirfad",s:"2027-04-01",e:"2027-09-30",st:"Course 1: Foundations of Project Management\nCourse 2: Project Initiation\nCourse 3: Project Planning\nCourse 4: Project Execution\nCourse 5: Agile Project Management\nCourse 6: Capstone\nShahaadada la qaatay"},
+  lacag:{n:"Lacag kayd (gurmad 3 bilood)",k:"lacag",s:"2027-01-01",e:"2027-12-31",st:""}};
+const pkSync=()=>{const l=$("pk").value==="lacag";$("pgl").hidden=!l;$("pstl").hidden=l};
+$("pnew").onclick=()=>{$("pf").hidden=false;$("pn").focus()};
+$("pfx").onclick=()=>{$("pf").hidden=true};
+$("pk").onchange=pkSync;
+$("pf").addEventListener("click",e=>{const t=e.target.dataset.tpl;if(!t)return;const T=TPL[t];$("pn").value=T.n;$("pk").value=T.k;$("ps1").value=T.s;$("pe1").value=T.e;$("pst").value=T.st;pkSync();(t==="lacag"?$("pg"):$("pn")).focus()});
+$("pf").addEventListener("submit",e=>{e.preventDefault();const n=$("pn").value.trim();if(!n)return;const k=$("pk").value;
+  const p={id:"p"+Date.now().toString(36),n,k,start:$("ps1").value||TODAY,end:$("pe1").value||"",steps:k==="lacag"?[]:$("pst").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>({n:x,d:false})),goal:k==="lacag"?(+$("pg").value||0):0,logs:[]};
+  projects.push(p);popen=p.id;saveProj();$("pf").reset();$("pf").hidden=true;pkSync();renderProj()});
+$("plist").addEventListener("click",e=>{const po=e.target.closest("[data-po]");if(po){popen=popen===po.dataset.po?null:po.dataset.po;renderProj();return}
+  const pd=e.target.closest("[data-pd]");if(pd){const p=projects.find(x=>x.id===pd.dataset.pd);if(p){p.logs.splice(+pd.dataset.i,1);saveProj();render()}return}
+  const pdel=e.target.closest("[data-pdel]");if(pdel){if(!pdel.dataset.arm){pdel.dataset.arm=1;pdel.textContent="Hubi: taabo mar kale si aad u tirtirto";return}projects=projects.filter(x=>x.id!==pdel.dataset.pdel);popen=null;saveProj();render()}});
+$("plist").addEventListener("change",e=>{const c=e.target.closest("[data-ps]");if(!c)return;const p=projects.find(x=>x.id===c.dataset.ps);if(p){p.steps[+c.dataset.i].d=c.checked;saveProj();render()}});
+$("plist").addEventListener("submit",e=>{e.preventDefault();const f=e.target;
+  if(f.dataset.pa){const p=projects.find(x=>x.id===f.dataset.pa),v=f.querySelector("input").value.trim();if(p&&v){p.steps.push({n:v,d:false});saveProj();render()}return}
+  if(f.dataset.pl){const p=projects.find(x=>x.id===f.dataset.pl);if(!p)return;const t=f.t.value.trim(),v=+f.v.value||0,d=f.d.value||TODAY;if(!t)return;
+    p.logs.push(p.k==="lacag"?{d,t,a:v}:{d,t,m:v});saveProj();render()}});
 const VIEWS=["maanta","diiwaan","horumar","lumay","dejin"];
 function go(t){if(!VIEWS.includes(t))t="maanta";for(const v of VIEWS)$("v-"+v).hidden=v!==t;document.querySelectorAll(".tabs a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.t===t));document.querySelectorAll(".tabs a[aria-current]").forEach(a=>a.setAttribute("aria-current","page"));if(location.hash.slice(1)!==t)history.replaceState(null,"","#"+t);window.scrollTo(0,0)}
 let a11y=null;
@@ -443,6 +529,7 @@ render();renderEd();
       if(!snap.metadata.fromCache)clearTimeout(timer);
       for(const d of snap.docs){const v=d.data();if(!v)continue;
         if(d.id==="settings"){if(Array.isArray(v.blocks)&&v.blocks.length)blocks=JSON.parse(JSON.stringify(v.blocks));if(Array.isArray(v.cats)){custom=JSON.parse(JSON.stringify(v.cats));buildCats()}}
+        else if(d.id==="projects"){if(Array.isArray(v.list))projects=JSON.parse(JSON.stringify(v.list))}
         else if(d.id.startsWith("day-")&&!pend["day-"+d.id.slice(4)])days[d.id.slice(4)]=JSON.parse(JSON.stringify(v))}
       $("status").textContent="Xogtaadu way keydsan tahay; adiga keliya ayaa arki kara.";render();
       if(!document.querySelector("#eds :focus"))renderEd();
