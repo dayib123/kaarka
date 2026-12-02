@@ -183,6 +183,7 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
     <div class="shead"><h2>Jadwalka</h2><span class="muted"><span id="mark">0/0</span> la calaamadeeyay · xariiq <span id="streak2">0</span></span></div><span class="muted" id="span" hidden></span>
     <p class="muted" style="margin:0">Calaamadaynta iyo qorista waxaa laga sameeyaa tab-ka <b>Diiwaan</b>.</p>
     <div id="rows" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="card" id="mlc" hidden style="gap:0"><div class="shead" style="padding-bottom:6px"><h2>Wixii aad gelisay</h2><span class="muted" id="mltot"></span></div><div id="mlog"></div><div class="sum" id="mlsum" style="padding-top:10px"></div></div>
     <div class="card" id="mpc" hidden style="gap:0"><div class="shead" style="padding-bottom:6px"><h2>Qorshayaasha</h2><span class="muted">horumarka</span></div><div id="mproj"></div></div>
   </div>
 </section>
@@ -199,7 +200,7 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
       <input id="xt" placeholder="Maxaad qabatay? tusaale: Excel Pivot Tables baray" required aria-label="Maxaad qabatay">
       <input id="xcn" placeholder="Nooca: qor wax kasta (tusaale TikTok, Excel, Quraan)" autocomplete="off" aria-label="Nooca hawsha">
       <datalist id="catlist"></datalist>
-      <label class="chk" id="xcwl" hidden><input type="checkbox" id="xcw" checked> Nooc cusub: waa waqti lumay</label>
+      <label class="chk" id="xcwl" hidden><input type="checkbox" id="xcw"> Nooc cusub: waa waqti lumay (calaamadee haddii uu lumay yahay)</label>
       <div class="two"><label class="lb" for="xs1">Bilow<input id="xs1" type="time" required></label><label class="lb" for="xe1">Dhammaad<input id="xe1" type="time" required></label></div>
       <p class="muted" id="xdur" style="margin:0" aria-live="polite"></p>
       <button class="btn1">+ Ku dar</button>
@@ -383,7 +384,10 @@ function render(){
   $("xtot").textContent=ks2.length?"Wadar: "+hm(gG+gW):"";
   const last=ord.length?ord[ord.length-1][0].e:"";if(!$("xs1").value&&last)$("xs1").value=last;
   if(document.activeElement!==$("note"))$("note").value=v.n||"";
-  stats();renderProj();
+  {const D=ord.filter(([x])=>x.d);$("mlc").hidden=!xs.length;
+   $("mlog").innerHTML=ord.map(([x])=>{const C=CATS[x.c]||CATS.sk,w=isW(x.c);return `<div class="x" style="grid-template-columns:52px minmax(0,1fr) auto"><div class="tr">${esc(x.s||"–")}<small>– ${esc(x.e||"")}</small></div><div><div class="t" style="${x.d?"":"opacity:.55"}">${esc(x.t)}</div><span class="tag"><i class="dot" style="background:${C[1]}"></i>${esc(C[0])}${x.d?"":" · lama qabsan"}</span></div><b style="white-space:nowrap;color:${w?"var(--lostink)":"var(--ok)"}">${w?"−":"+"}${hm(x.m)}</b></div>`}).join("");
+   $("mltot").textContent=xs.length?xs.length+" gelin":"";$("mlsum").innerHTML=$("xsum").innerHTML}
+  stats();renderProj();renderCats();
 }
 function stats(){
   let w="";for(let i=6;i>=0;i--){const d=add(cur,-i),s=score(d),dt=parse(d);
@@ -421,7 +425,7 @@ function fillXc(){$("catlist").innerHTML=Object.values(CATS).filter(c=>!c[3]).ma
 function resolveCat(name,w){const L=name.toLowerCase();for(const[k,c]of Object.entries(CATS))if(c[0].toLowerCase()===L){const cu=custom.find(x=>x.k===k);if(cu&&cu.h){cu.h=false;buildCats();saveSettings()}return k}
   const k="c"+Date.now().toString(36)+Math.floor(Math.random()*99);custom.push({k,n:name,col:PAL[custom.length%PAL.length],w:!!w});buildCats();saveSettings();return k}
 function renderCats(){const L=custom.map((c,i)=>[c,i]).filter(([c])=>!c.h);
-  $("catl").innerHTML=L.length?L.map(([c,i])=>`<div class="x" style="grid-template-columns:minmax(0,1fr) auto"><div><i class="dot" style="background:${esc(c.col)}"></i>${esc(c.n)} <span class="tag">· ${c.w?"waqti lumay":"faa'iido"}</span></div><button class="del" data-cdel="${i}" aria-label="Ka saar">×</button></div>`).join(""):`<p class="muted" style="margin:6px 0">Weli nooc cusub lama darin.</p>`}
+  $("catl").innerHTML=L.length?L.map(([c,i])=>`<div class="x" style="grid-template-columns:minmax(0,1fr) auto"><div><i class="dot" style="background:${esc(c.col)}"></i>${esc(c.n)} <button type="button" class="gl" data-ctg="${i}" style="margin:0 0 0 6px;min-height:32px;color:${c.w?"var(--lostink)":"var(--ok)"}" aria-label="Beddel: ${c.w?"waqti lumay":"faa'iido"}">${c.w?"waqti lumay ⇄":"faa'iido ⇄"}</button></div><button class="del" data-cdel="${i}" aria-label="Ka saar">×</button></div>`).join(""):`<p class="muted" style="margin:6px 0">Weli nooc cusub lama darin.</p>`}
 const saveSettings=()=>save("settings",{blocks,cats:custom});
 
 $("prows").addEventListener("click",e=>{const bx=e.target.closest("[data-bx]");if(bx){if(!bx.dataset.arm){bx.dataset.arm=1;bx.textContent="Tirtir?";bx.style.cssText="font-size:13px;font-weight:800;color:var(--lostink)";setTimeout(()=>{if(bx.isConnected){delete bx.dataset.arm;bx.textContent="×";bx.style.cssText=""}},4000);return}blocks=blocks.filter(x=>x.id!==bx.dataset.bx);saveBlocks();renderEd();return}
@@ -440,7 +444,7 @@ $("today").onclick=()=>{cur=TODAY;render()};
 $("eds").addEventListener("change",e=>{const i=e.target.dataset.i;if(i==null)return;blocks[i][e.target.dataset.k]=e.target.value;saveBlocks();renderEd()});
 $("eds").addEventListener("click",e=>{const i=e.target.dataset.rm;if(i==null)return;blocks.splice(Number(i),1);saveBlocks();renderEd()});
 $("addb").onclick=()=>{blocks.push({id:"b"+Date.now(),t:"20:00",e:"20:30",n:"Hawl cusub",c:"sk"});saveBlocks();renderEd()};
-$("xcn").addEventListener("input",()=>{const v=$("xcn").value.trim().toLowerCase();$("xcwl").hidden=!v||Object.values(CATS).some(c=>!c[3]&&c[0].toLowerCase()===v)});
+$("xcn").addEventListener("input",()=>{const v=$("xcn").value.trim().toLowerCase();$("xcwl").hidden=!v||Object.values(CATS).some(c=>!c[3]&&c[0].toLowerCase()===v);$("xcw").checked=/tiktok|facebook|fb|insta|snap|whats|youtube|netflix|social|taleefan|phone|ciyaar|game|sheeko|fadhi|hurdo|seexo|lumay|khasaar|film|movie|telefishin|tv/.test(v)});
 let bEdit=null;
 const openB=b=>{bEdit=b?b.id:null;$("bn").value=b?b.n:"";$("bc").value=b?(CATS[b.c]||CATS.sk)[0]:"";$("bt").value=b?b.t:"";$("be").value=b?b.e:"";$("bdel").hidden=!b;$("bft").textContent=b?"Beddel hawsha":"Hawl cusub";$("bf").hidden=false;$("bf").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("bn").focus(),300)};
 $("bnew").onclick=()=>openB(null);
@@ -452,7 +456,7 @@ $("bf").addEventListener("submit",e=>{e.preventDefault();const n=$("bn").value.t
 $("bdel").onclick=()=>{if(!bEdit)return;blocks=blocks.filter(x=>x.id!==bEdit);const v=day(cur);delete v.s[bEdit];$("bf").hidden=true;saveBlocks();renderEd()};
 $("catf").addEventListener("submit",e=>{e.preventDefault();const n=$("cn").value.trim();if(!n)return;
   custom.push({k:"c"+Date.now().toString(36),n,col:PAL[custom.length%PAL.length],w:$("cw").checked});buildCats();$("cn").value="";saveSettings();render();renderEd()});
-$("catl").addEventListener("click",e=>{const i=e.target.dataset.cdel;if(i==null)return;custom[i].h=true;buildCats();saveSettings();render();renderEd()});
+$("catl").addEventListener("click",e=>{const tg=e.target.closest("[data-ctg]");if(tg){const c=custom[+tg.dataset.ctg];c.w=!c.w;buildCats();saveSettings();render();renderEd();return}const i=e.target.dataset.cdel;if(i==null)return;custom[i].h=true;buildCats();saveSettings();render();renderEd()});
 $("reset").onclick=()=>{blocks=DEF.map(b=>({...b}));saveBlocks();renderEd()};
 
 function local(){
