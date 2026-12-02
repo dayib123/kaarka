@@ -222,6 +222,8 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
     </div>
     <div class="card"><h2 style="font-size:17px">7-dii maalmood ee u dambeeyay</h2><div class="week" id="week"></div></div>
     <div class="card"><h2 style="font-size:17px">Heerka qayb kasta</h2><div id="cats" style="display:flex;flex-direction:column;gap:10px"></div><p class="muted" id="catnote" style="margin:0"></p></div>
+    <div class="card" id="hpc" style="gap:0"><div class="shead" style="padding-bottom:6px"><h2 style="font-size:17px">Qorshayaasha</h2><span class="muted">30-kii maalmood</span></div><div id="hproj"></div></div>
+    <div class="card" style="gap:6px"><h2 style="font-size:17px">Guulaha 🏆</h2><div id="hwins"></div></div>
   </div>
 </section>
 
@@ -501,6 +503,22 @@ function finRules(p,S){const r=[];
   r.push(`<li>Mushaharka marka uu soo dhaco, marka hore kaydka dhig, kadibna kharashka.</li>`);
   return `<h3>Xeerarka lacagta</h3><ul class="fr">${r.join("")}</ul>
   <form class="pe" data-pe="${esc(p.id)}" style="display:flex;flex-direction:column;gap:8px"><div class="two"><label class="lb">Hadafka ($)<input name="g" type="number" min="0" step="1" inputmode="decimal" value="${p.goal||""}"></label><label class="lb">Bil kasta dhig ($)<input name="pm" type="number" min="0" step="1" inputmode="decimal" value="${p.plan||""}"></label></div><div class="two"><label class="lb">Dakhliga bishii ($)<input name="pi" type="number" min="0" step="1" inputmode="decimal" value="${p.inc||""}"></label><label class="lb">Dhammaad<input name="e" type="date" value="${esc(p.end||"")}"></label></div><button class="btn2">Keydi isbeddelka</button></form>`}
+function renderHor(){const from=add(TODAY,-29),W=[];
+  $("hproj").innerHTML=projects.length?projects.map(p=>{const S=pstat(p),L30=S.L.filter(l=>l.d>=from);let line;
+    if(p.k==="lacag"){const n30=L30.reduce((a,l)=>a+(l.o?-1:1)*(+l.a||0),0);line=`Haraaga <b>${money(S.bal)}</b>${p.goal?" / "+money(p.goal):""} · 30 maalmood: <b>${n30>=0?"+":""}${money(n30)}</b>`}
+    else if(p.k==="gym"){line=`Tagay <b>${S.went}/${S.n}</b> · Seegay ${S.miss} · Joogteyn <b>${S.rate}%</b> · Xariiq ${S.sk}`}
+    else{const m30=L30.reduce((a,l)=>a+(+l.m||0),0);line=`<b>${S.sd}/${S.st.length}</b> tallaabo · 30 maalmood: <b>${hm(m30)}</b> shaqo (${L30.length} gelin)`}
+    return `<div class="mp"><div class="top"><span>${esc(p.n)} <span class="tag">· ${KL[p.k]||"Qorshe"}</span></span><span>${S.pct}%</span></div><div class="track"><div class="fill ${S.pct>=100?"":S.pct<50?"low":"mid"}" style="width:${S.pct}%"></div></div><span class="tag">${line}</span></div>`}).join("")
+    :`<p class="muted" style="margin:0">Weli qorshe ma jiro. Ka samee tab-ka <b>Qorshe</b>.</p>`;
+  for(const p of projects){const S=pstat(p);
+    if(p.k==="lacag"){if(p.goal){let bal=+p.base||0,next=[25,50,75,100];const L=[...S.L].sort((a,b)=>a.d.localeCompare(b.d));
+        for(const l of L){bal+=(l.o?-1:1)*(+l.a||0);while(next.length&&bal>=p.goal*next[0]/100){W.push([l.d,`${next[0]===100?"🏆":"💰"} ${next[0]===100?"Hadafka waa la gaaray":next[0]+"% hadafka"}: ${money(p.goal*next[0]/100)}`,p.n]);next.shift()}}}}
+    else if(p.k==="gym"){let c=0,st=0;const ms=[5,10,15,20,25,30].filter(x=>x<=S.n);
+      for(const[d,a]of S.cells){if(a===1){c++;st++;if(ms.includes(c))W.push([d,`${c===S.n?"🏆":"💪"} ${c} maalmood Gym`,p.n]);if(st===7)W.push([d,"🔥 7 maalmood oo isku xiga",p.n])}else if(a===0)st=0}}
+    else{for(const x of S.st)if(x.d)W.push([x.dd||"",`✓ ${x.n}`,p.n]);if(S.st.length&&S.sd===S.st.length){const lst=S.st.map(x=>x.dd||"").sort().pop();W.push([lst,"🏆 Qorshaha waa la dhammeeyay",p.n])}}}
+  W.sort((a,b)=>b[0].localeCompare(a[0]));
+  $("hwins").innerHTML=W.length?W.slice(0,30).map(([d,t,n])=>`<div class="lg"><span class="dd">${d?(d===TODAY?"Maanta":esc(fdate(d))):"–"}</span><span><b>${esc(t)}</b><br><span class="tag">${esc(n)}</span></span><span></span></div>`).join("")
+    :`<p class="muted" style="margin:0">Marka aad tallaabo dhammayso, lacag kaydiso ama Gym tagto, guulahaaga halkan ayay ka muuqan doonaan.</p>`}
 const subOf=(p,S)=>p.k==="lacag"?`${money(S.bal)} / ${p.goal?money(p.goal):"hadaf la'aan"} · hadhay ${money(S.rem)}`:p.k==="gym"?`Tagay <b>${S.went}</b> · Seegay <b>${S.miss}</b> · ${S.n-S.past} maalmood ayaa hadhay`:`${S.sd}/${S.st.length} tallaabo · ${hm(S.mn)} shaqo`;
 function renderProj(){
   $("plist").innerHTML=projects.length?projects.map(p=>{const S=pstat(p),open=popen===p.id,tl=S.L.filter(l=>l.d===TODAY);
@@ -530,6 +548,7 @@ function renderProj(){
       <div class="track"><div class="fill" style="width:${S.pct}%"></div></div>
       <span class="tag">${subOf(p,S)}${tl.length?` · <b style="color:var(--ink)">Maanta: ${tl.length} gelin</b>`:""}</span>${det}</div>`}).join("")
     :`<p class="muted" style="margin:0">Weli qorshe ma jiro. Taabo <b>+ Qorshe cusub</b>, ama ka bilow tusaale.</p>`;
+  renderHor();
   $("mpc").hidden=!projects.length;
   $("mproj").innerHTML=projects.map(p=>{const S=pstat(p),tl=S.L.filter(l=>l.d===cur);
     const items=tl.length?`<ul class="inlog">${tl.map(l=>`<li style="border-color:var(--g2)">${esc(l.t)}${l.m?` · <b>${hm(l.m)}</b>`:""}${l.a?` · <b>${l.o?"−":"+"}${money(+l.a)}</b>`:""}</li>`).join("")}</ul>`:"";
@@ -557,7 +576,7 @@ $("plist").addEventListener("click",e=>{const po=e.target.closest("[data-po]");i
   const gq=e.target.closest("[data-gq]");if(gq){const p=projects.find(x=>x.id===gq.dataset.gq);if(p){p.att=p.att||{};const v=+gq.dataset.v;if(p.att[TODAY]===v)delete p.att[TODAY];else p.att[TODAY]=v;saveProj();render()}return}
   const pd=e.target.closest("[data-pd]");if(pd){const p=projects.find(x=>x.id===pd.dataset.pd);if(p){p.logs.splice(+pd.dataset.i,1);saveProj();render()}return}
   const pdel=e.target.closest("[data-pdel]");if(pdel){if(!pdel.dataset.arm){pdel.dataset.arm=1;pdel.textContent="Hubi: taabo mar kale si aad u tirtirto";return}projects=projects.filter(x=>x.id!==pdel.dataset.pdel);popen=null;saveProj();render()}});
-$("plist").addEventListener("change",e=>{const c=e.target.closest("[data-ps]");if(!c)return;const p=projects.find(x=>x.id===c.dataset.ps);if(p){p.steps[+c.dataset.i].d=c.checked;saveProj();render()}});
+$("plist").addEventListener("change",e=>{const c=e.target.closest("[data-ps]");if(!c)return;const p=projects.find(x=>x.id===c.dataset.ps);if(p){{const st=p.steps[+c.dataset.i];st.d=c.checked;if(c.checked)st.dd=TODAY;else delete st.dd}saveProj();render()}});
 $("plist").addEventListener("submit",e=>{e.preventDefault();const f=e.target;
   if(f.dataset.pa){const p=projects.find(x=>x.id===f.dataset.pa),v=f.querySelector("input").value.trim();if(p&&v){p.steps.push({n:v,d:false});saveProj();render()}return}
   if(f.dataset.pe){const p=projects.find(x=>x.id===f.dataset.pe);if(p){p.goal=+f.g.value||0;p.plan=+f.pm.value||0;p.inc=+f.pi.value||0;p.end=f.e.value||"";saveProj();render()}return}
