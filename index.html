@@ -184,7 +184,7 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
 <section class="view" id="v-maanta">
   <header class="hd">
     <div class="hrow">
-      <div><span class="sub" id="dlabel"></span><h1>Salaan, Dayib</h1></div>
+      <div><span class="sub" id="dlabel"></span><h1 id="hello">Salaan</h1></div>
       <div class="arrows"><button class="ab" id="prev" aria-label="Maalintii hore">‹</button><button class="ab" id="next" aria-label="Maalinta xigta">›</button></div>
     </div>
     <button class="today" id="today" hidden>← Ku noqo maanta</button>
@@ -333,6 +333,17 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
 
 </div>
 <div id="rpt" hidden></div>
+<div id="wel" hidden style="position:fixed;inset:0;z-index:20;background:rgba(15,22,48,.55);display:flex;align-items:center;justify-content:center;padding:16px">
+  <form id="welf" class="card" style="max-width:420px;width:100%;background:var(--bg);gap:12px">
+    <h2 style="font-size:22px">Ku soo dhawoow Kaarka Nolosha 👋</h2>
+    <p class="muted" style="margin:0">Xogtaadu waxay ku jirtaa qalabkaaga kaliya. Qof kale ma arko.</p>
+    <label class="lb" for="wn">Magacaaga<input id="wn" required autocomplete="given-name" placeholder="Magacaaga"></label>
+    <span class="muted">Jadwalka maalinta:</span>
+    <label class="chk"><input type="radio" name="wj" value="t" checked> Ka bilow jadwal tusaale ah (waad beddeli kartaa)</label>
+    <label class="chk"><input type="radio" name="wj" value="b"> Jadwal bannaan: anigu ayaa samaynaya</label>
+    <button class="btn1">Bilow</button>
+  </form>
+</div>
 <nav class="tabs" aria-label="Qaybaha app-ka"><div class="in">
   <a href="#maanta" data-t="maanta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Maanta</a>
   <a href="#diiwaan" data-t="diiwaan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Diiwaan</a>
@@ -510,10 +521,16 @@ $("mlsum").addEventListener("click",e=>{const b=e.target.closest("[data-xo]");if
 $("catl").addEventListener("click",e=>{const tg=e.target.closest("[data-ctg]");if(tg){const c=custom[+tg.dataset.ctg];c.w=!c.w;buildCats();saveSettings();render();renderEd();return}const i=e.target.dataset.cdel;if(i==null)return;custom[i].h=true;buildCats();saveSettings();render();renderEd()});
 $("reset").onclick=()=>{blocks=DEF.map(b=>({...b}));saveBlocks();renderEd()};
 
+let ME="";
+function setMe(n){ME=n||"";$("hello").textContent=ME?"Salaan, "+ME:"Salaan";try{localStorage.setItem("kn_me",ME)}catch(e){}}
+$("welf").addEventListener("submit",e=>{e.preventDefault();const n=$("wn").value.trim();if(!n)return;setMe(n);if(document.querySelector('input[name=wj]:checked').value==="b"){blocks=[];saveSettings()}$("wel").hidden=true;render();renderEd()});
 function local(){
   $("status").textContent="Xogtu waxay si toos ah ugu keydsan tahay taleefankan.";
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith("kn-"))continue;const v=JSON.parse(localStorage.getItem(k));
     if(k==="kn-settings"){SU=v.u||0;if(v.blocks)blocks=v.blocks;if(Array.isArray(v.cats)){custom=v.cats;buildCats()}}else if(k==="kn-projects"){PU=v.u||0;projects=Array.isArray(v.list)?v.list:[]}else if(k.startsWith("kn-day-"))days[k.slice(7)]=v}}catch(e){}
+  {let m=null;try{m=localStorage.getItem("kn_me")}catch(e){}
+   if(m)setMe(m);else{let has=false;try{for(let i=0;i<localStorage.length;i++)if(localStorage.key(i).startsWith("kn-")){has=true;break}}catch(e){}
+     if(has)setMe("Dayib");else{$("wel").hidden=false;setTimeout(()=>$("wn").focus(),100)}}}
   render();renderEd();$("syc").hidden=false;syncUI();if(SY.t)syncNow();
 }
 function buildReport(){const from=add(TODAY,-29);let rows="",sp=0,n=0,G=0,Lo=0;
@@ -529,7 +546,7 @@ function buildReport(){const from=add(TODAY,-29);let rows="",sp=0,n=0,G=0,Lo=0;
   const PJ=projects.map(p=>{const S=pstat(p);return `<tr><td><b>${esc(p.n)}</b><br><span style="color:#56607a">${KL[p.k]||"Qorshe"}</span></td><td><b>${S.pct}%</b></td><td><div class="bar"><i style="width:${S.pct}%"></i></div></td><td>${subOf(p,S)}</td></tr>`}).join("");
   const W=[];renderHor();const wins=$("hwins").innerHTML;
   const notes=[];for(let i=0;i<30;i++){const d=add(TODAY,-i),v=days[d];if(v&&v.n&&v.n.trim())notes.push(`<tr><td style="white-space:nowrap">${fdate(d)}</td><td>${esc(v.n)}</td></tr>`)}
-  $("rpt").innerHTML=`<h1>Kaarka Nolosha: Warbixin</h1><div style="color:#56607a">Dayib · ${fdate(from)} ${parse(from).getFullYear()} – ${fdate(TODAY)} ${parse(TODAY).getFullYear()} (30 maalmood)</div>
+  $("rpt").innerHTML=`<h1>Kaarka Nolosha: Warbixin</h1><div style="color:#56607a">${esc(ME)} · ${fdate(from)} ${parse(from).getFullYear()} – ${fdate(TODAY)} ${parse(TODAY).getFullYear()} (30 maalmood)</div>
   <div class="rk"><div><b>${n?Math.round(sp/n)+"%":"–"}</b>Celcelis heer</div><div><b>${hm(G)}</b>Waqti la helay</div><div><b>${hm(Lo)}</b>Waqti lumay</div><div><b>${st}</b>Xariiq ≥70%</div></div>
   <h2>Maalin kasta</h2>${rows?`<table><tr><th>Maalin</th><th>Heer</th><th></th><th>La helay</th><th>Lumay</th></tr>${rows}</table>`:"<p>Weli xog ma jirto.</p>"}
   <h2>Waxa waqtiga ugu badan qaatay (faa'iido)</h2>${GL.length?`<table>${GL.map(([n2,m])=>`<tr><td>${esc(n2)}</td><td style="width:90px"><b>${hm(m)}</b></td></tr>`).join("")}</table>`:"<p>–</p>"}
@@ -711,7 +728,7 @@ render();renderEd();
     db=await window.claude.use("db");const user=await window.claude.use("user");
     const uid=user?await user.id():null;
     if(!db||!uid){local();return}
-    col=db.collection("data/users/"+uid);
+    col=db.collection("data/users/"+uid);ME="Dayib";$("hello").textContent="Salaan, Dayib";
     const timer=setTimeout(()=>{$("status").textContent="Xogta lama gaari karo weli; waxa muuqda waa ay duug noqon kartaa."},10000);
     col.onSnapshot(snap=>{
       if(!snap.metadata.fromCache)clearTimeout(timer);
