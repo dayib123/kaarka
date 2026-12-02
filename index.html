@@ -197,7 +197,7 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
     <form class="card" id="addf">
       <h2>Geli wixii aad qabatay</h2>
       <input id="xt" placeholder="Maxaad qabatay? tusaale: Excel Pivot Tables baray" required aria-label="Maxaad qabatay">
-      <input id="xcn" list="catlist" placeholder="Nooca: qor wax kasta (tusaale TikTok)" autocomplete="off" aria-label="Nooca hawsha">
+      <input id="xcn" placeholder="Nooca: qor wax kasta (tusaale TikTok, Excel, Quraan)" autocomplete="off" aria-label="Nooca hawsha">
       <datalist id="catlist"></datalist>
       <label class="chk" id="xcwl" hidden><input type="checkbox" id="xcw" checked> Nooc cusub: waa waqti lumay</label>
       <div class="two"><label class="lb" for="xs1">Bilow<input id="xs1" type="time" required></label><label class="lb" for="xe1">Dhammaad<input id="xe1" type="time" required></label></div>
@@ -243,7 +243,7 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
     <button class="btnd" id="pnew" type="button">+ Qorshe cusub</button>
     <form id="pf" hidden class="card">
       <h2>Qorshe cusub</h2>
-      <div class="tpl"><span class="muted" style="align-self:center">Tusaale:</span><button type="button" data-tpl="pm">Project Management</button><button type="button" data-tpl="lacag">Lacag kayd</button><button type="button" data-tpl="gym">Gym 30 maalmood</button></div>
+      <div class="tpl"><span class="muted" style="align-self:center">Tusaale:</span><button type="button" data-tpl="pm">Skill (xirfad)</button><button type="button" data-tpl="lacag">Lacag kayd</button><button type="button" data-tpl="gym">Gym 30 maalmood</button></div>
       <input id="pn" placeholder="Magaca qorshaha" required aria-label="Magaca qorshaha">
       <select id="pk" aria-label="Nooca qorshaha"><option value="xirfad">Xirfad (skill)</option><option value="lacag">Lacag kayd</option><option value="gym">Gym (maalmo)</option><option value="kale">Kale</option></select>
       <div class="two"><label class="lb" for="ps1">Bilow<input id="ps1" type="date"></label><label class="lb" id="pel" for="pe1">Dhammaad<input id="pe1" type="date"></label></div>
@@ -264,7 +264,7 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
     <form id="bf" hidden class="card" style="background:var(--soft);margin-bottom:8px">
       <h2 id="bft">Hawl cusub</h2>
       <input id="bn" placeholder="Magaca hawsha: qor wax kasta" required aria-label="Magaca hawsha">
-      <input id="bc" list="catlist" placeholder="Nooca (qor ama dooro)" autocomplete="off" aria-label="Nooca hawsha">
+      <input id="bc" placeholder="Nooca (qor ama dooro)" autocomplete="off" aria-label="Nooca hawsha">
       <div class="two"><label class="lb" for="bt">Bilow<input id="bt" type="time" required></label><label class="lb" for="be">Dhammaad<input id="be" type="time" required></label></div>
       <button class="btn1">Keydi</button>
       <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between"><button type="button" class="del" id="bdel" hidden style="font-size:15px;color:var(--lostink)">Tirtir hawshan</button><button type="button" class="del" id="bx" style="font-size:15px">Jooji</button></div>
@@ -558,14 +558,14 @@ function renderProj(){
     return `<div class="mp"><div class="top"><span>${esc(p.n)}</span><span>${S.pct}%</span></div><div class="track"><div class="fill" style="width:${S.pct}%"></div></div>${extra}
     ${items||(p.k==="gym"?"":`<span class="tag">${cur===TODAY?"Maanta":"Maalintan"} wax lama gelin</span>`)}</div>`}).join("");
 }
-const TPL={pm:{n:"Project Management (Google PM Certificate)",k:"xirfad",s:"2027-04-01",e:"2027-09-30",st:"Course 1: Foundations of Project Management\nCourse 2: Project Initiation\nCourse 3: Project Planning\nCourse 4: Project Execution\nCourse 5: Agile Project Management\nCourse 6: Capstone\nShahaadada la qaatay"},
+const TPL={pm:{n:"",k:"xirfad",s:TODAY,e:"",st:""},
   lacag:{n:"",k:"lacag",s:"2027-01-01",e:"2027-12-31",st:""},
   gym:{n:"Gym: 30 maalmood",k:"gym",s:TODAY,e:"",st:"",len:30}};
 const pkSync=()=>{const k=$("pk").value;$("pgl").hidden=k!=="lacag";$("pdl").hidden=k!=="gym";$("pel").hidden=k==="gym";$("pstl").hidden=k==="lacag"||k==="gym"};
 $("pnew").onclick=()=>{$("pf").hidden=false;$("pn").focus()};
 $("pfx").onclick=()=>{$("pf").hidden=true};
 $("pk").onchange=pkSync;
-$("pf").addEventListener("click",e=>{const t=e.target.dataset.tpl;if(!t)return;const T=TPL[t];$("pn").value=T.n;$("pk").value=T.k;$("ps1").value=T.s;$("pe1").value=T.e;$("pst").value=T.st;if(T.len)$("pdn").value=T.len;pkSync();(t==="lacag"?$("pn"):$("pn")).focus();$("pn").placeholder=t==="lacag"?"Magaca: tusaale Gurmad, Gaari, Guri, Hajj...":"Magaca qorshaha"});
+$("pf").addEventListener("click",e=>{const t=e.target.dataset.tpl;if(!t)return;const T=TPL[t];$("pn").value=T.n;$("pk").value=T.k;$("ps1").value=T.s;$("pe1").value=T.e;$("pst").value=T.st;if(T.len)$("pdn").value=T.len;pkSync();(t==="lacag"?$("pn"):$("pn")).focus();$("pn").placeholder=t==="lacag"?"Magaca: tusaale Gurmad, Gaari, Guri, Hajj...":t==="pm"?"Magaca xirfadda: tusaale Excel, English, Project Management...":"Magaca qorshaha";if(t==="pm")$("pst").placeholder="Tallaabo 1: ...\nTallaabo 2: ...\nTallaabo 3: ..."});
 $("pf").addEventListener("submit",e=>{e.preventDefault();const n=$("pn").value.trim();if(!n)return;const k=$("pk").value,start=$("ps1").value||TODAY,len=Math.max(1,Math.min(366,+$("pdn").value||30));
   const p={id:"p"+Date.now().toString(36),n,k,start,end:k==="gym"?add(start,len-1):($("pe1").value||""),steps:k==="lacag"||k==="gym"?[]:$("pst").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>({n:x,d:false})),goal:k==="lacag"?(+$("pg").value||0):0,logs:[]};
   if(k==="lacag"){p.base=+$("pb").value||0;p.plan=+$("pm").value||0;p.inc=+$("pi").value||0}
