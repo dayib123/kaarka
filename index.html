@@ -262,6 +262,7 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
         <div class="two"><label class="lb" for="pg">Hadafka ($)<input id="pg" type="number" min="1" step="1" inputmode="decimal" placeholder="tusaale 1000"></label><label class="lb" for="pb">Hadda kuu taal ($)<input id="pb" type="number" min="0" step="1" inputmode="decimal" placeholder="0"></label></div>
         <div class="two"><label class="lb" for="pm">Bil kasta dhig ($)<input id="pm" type="number" min="0" step="1" inputmode="decimal" placeholder="tusaale 100"></label><label class="lb" for="pi">Dakhliga bishii ($)<input id="pi" type="number" min="0" step="1" inputmode="decimal" placeholder="ikhtiyaari"></label></div>
       </div>
+      <p class="muted" id="pfm" role="alert" style="margin:0;color:var(--lostink);font-weight:700"></p>
       <button class="btn1">Samee qorshaha</button>
       <button type="button" class="del" id="pfx" style="font-size:15px;align-self:flex-start">Jooji</button>
     </form>
@@ -614,7 +615,7 @@ $("pnew").onclick=()=>{$("pf").hidden=false;$("pn").focus()};
 $("pfx").onclick=()=>{$("pf").hidden=true};
 $("pk").onchange=pkSync;
 $("pf").addEventListener("click",e=>{const t=e.target.dataset.tpl;if(!t)return;const T=TPL[t];$("pn").value=T.n;$("pk").value=T.k;$("ps1").value=T.s;$("pe1").value=T.e;$("pst").value=T.st;if(T.len)$("pdn").value=T.len;pkSync();(t==="lacag"?$("pn"):$("pn")).focus();$("pn").placeholder=t==="lacag"?"Magaca: tusaale Gurmad, Gaari, Guri, Hajj...":t==="pm"?"Magaca xirfadda: tusaale Excel, English, Project Management...":"Magaca qorshaha";if(t==="pm")$("pst").placeholder="Tallaabo 1: ...\nTallaabo 2: ...\nTallaabo 3: ..."});
-$("pf").addEventListener("submit",e=>{e.preventDefault();const n=$("pn").value.trim();if(!n)return;const k=$("pk").value,start=$("ps1").value||TODAY,len=Math.max(1,Math.min(366,+$("pdn").value||30));
+$("pf").addEventListener("submit",e=>{e.preventDefault();const n=$("pn").value.trim();if(!n)return;if(projects.some(x=>x.n.trim().toLowerCase()===n.toLowerCase())){$("pfm").textContent="Qorshe magacan leh horay ayuu u jiraa. Magac kale dooro.";$("pn").focus();return}$("pfm").textContent="";const k=$("pk").value,start=$("ps1").value||TODAY,len=Math.max(1,Math.min(366,+$("pdn").value||30));
   const p={id:"p"+Date.now().toString(36),n,k,start,end:k==="gym"?add(start,len-1):($("pe1").value||""),steps:k==="lacag"||k==="gym"?[]:$("pst").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>({n:x,d:false})),goal:k==="lacag"?(+$("pg").value||0):0,logs:[]};
   if(k==="lacag"){p.base=+$("pb").value||0;p.plan=+$("pm").value||0;p.inc=+$("pi").value||0}
   if(k==="gym"){p.len=len;p.att={}}
@@ -629,7 +630,7 @@ $("plist").addEventListener("submit",e=>{e.preventDefault();const f=e.target;
   if(f.dataset.pa){const p=projects.find(x=>x.id===f.dataset.pa),v=f.querySelector("input").value.trim();if(p&&v){p.steps.push({n:v,d:false});saveProj();render()}return}
   if(f.dataset.pe){const p=projects.find(x=>x.id===f.dataset.pe);if(p){p.goal=+f.g.value||0;p.plan=+f.pm.value||0;p.inc=+f.pi.value||0;p.end=f.e.value||"";saveProj();render()}return}
   if(f.dataset.pl){const p=projects.find(x=>x.id===f.dataset.pl);if(!p)return;const t=f.t.value.trim(),v=+f.v.value||0,d=f.d.value||TODAY;if(!t)return;
-    if(p.k==="lacag"){if(!v)return;const l={d,t,a:v};if(f.o.value)l.o=1;p.logs.push(l)}else{p.logs.push({d,t,m:v});if(p.k==="gym"){p.att=p.att||{};p.att[d]=1}}saveProj();render()}});
+    if(p.k==="lacag"){if(!v)return;const l={d,t,a:v};if(f.o.value)l.o=1;p.logs.push(l)}else{p.logs.push({d,t,m:v});if(p.k==="gym"&&v>0){p.att=p.att||{};if(!(d in p.att))p.att[d]=1}}saveProj();render()}});
 const VIEWS=["maanta","diiwaan","horumar","lumay","dejin"];
 function go(t){if(!VIEWS.includes(t))t="maanta";for(const v of VIEWS)$("v-"+v).hidden=v!==t;document.querySelectorAll(".tabs a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.t===t));document.querySelectorAll(".tabs a[aria-current]").forEach(a=>a.setAttribute("aria-current","page"));if(location.hash.slice(1)!==t)history.replaceState(null,"","#"+t);window.scrollTo(0,0)}
 let a11y=null;
