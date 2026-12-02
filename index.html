@@ -162,6 +162,12 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
 @media print{@page{margin:14mm}body *{visibility:hidden}#rpt,#rpt *{visibility:visible}#rpt{position:absolute;left:0;top:0;width:100%;display:block!important}.tabs{display:none}tr,.rk{break-inside:avoid}}
 .x.xl{border-top:0;background:var(--bg);border-radius:14px;padding:10px 6px 10px 10px;margin-top:8px;border-inline-start:5px solid var(--ok)}.x.xl.xw{border-inline-start-color:var(--coral)}
 .x.xl .xm{font-size:15px;white-space:nowrap}.x.xg .xm{color:var(--ok)}.x.xw .xm{color:var(--lostink)}
+.sum .sg{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:2px}
+.sum .sg div{border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;white-space:normal}.sum .sg b{font-size:20px;font-weight:900;line-height:1.1;white-space:nowrap}.sum .sg span{font-size:12px;font-weight:700;padding:0;background:none}
+.sum .sg .g{background:var(--okbg);color:var(--ok);border-inline-start:5px solid var(--ok)}.sum .sg .l{background:var(--lostbg);color:var(--lostink);border-inline-start:5px solid var(--coral)}
+.sum .sc{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sum .sc div{background:var(--bg);border:1px solid var(--line);border-inline-start:5px solid;border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.sum .sc span{background:none;padding:0;font-size:12px;color:var(--mute);white-space:normal;line-height:1.3}.sum .sc b{font-size:16px;font-weight:900;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.fill,.wb .bar{transition:none}}
 </style>
 </head>
@@ -399,7 +405,7 @@ function render(){
   const bysum={};for(const x of xs)if(x.d)bysum[x.c]=(bysum[x.c]||0)+Math.max(0,x.m-wOv(x,v));
   $("xs").innerHTML=xs.length?ord.map(([x,i])=>{const C=CATS[x.c]||CATS.sk,w=isW(x.c),o=x.d?wOv(x,v):0,m=Math.max(0,x.m-o);return `<div class="x xl ${w?"xw":"xg"}" style="${x.d?"":"opacity:.55"}"><input type="checkbox" data-i="${i}" ${x.d?"checked":""} aria-label="Waa la qabtay"><div class="tr">${esc(x.s||"–")}<small>– ${esc(x.e||"")}</small></div><div><div class="t">${esc(x.t)}</div><span class="tag"><i class="dot" style="background:${C[1]}"></i>${esc(C[0])}${o?` · <span style="color:var(--lostink)">−${hm(o)} lumay dhexdiisa</span>`:""}</span></div><div style="display:flex;align-items:center;gap:2px"><b class="xm">${w?"−":"+"}${hm(m)}</b><button class="del" data-del="${i}" aria-label="Tirtir">×</button></div></div>`}).join(""):`<p class="muted" style="margin:6px 0">Weli wax lama gelin maanta.</p>`;
   const ks2=Object.keys(bysum);const gW=ks2.filter(k=>isW(k)).reduce((a,k)=>a+bysum[k],0),gG=ks2.filter(k=>!isW(k)).reduce((a,k)=>a+bysum[k],0);
-  $("xsum").innerHTML=ks2.length?`<span class="g">Faa'iido: <b>${hm(gG)}</b></span><span class="l">Lumay: <b>${hm(gW)}</b></span>`+ks2.map(k=>`<span><i class="dot" style="background:${(CATS[k]||CATS.sk)[1]}"></i>${esc((CATS[k]||CATS.sk)[0])}: <b>${hm(bysum[k])}</b></span>`).join(""):"";
+  $("xsum").innerHTML=ks2.length?`<div class="sg"><div class="g"><b>${hm(gG)}</b><span>Faa'iido</span></div><div class="l"><b>${hm(gW)}</b><span>Lumay</span></div></div>`+`<div class="sc">${ks2.map(k=>{const C=CATS[k]||CATS.sk;return `<div style="border-inline-start-color:${C[1]}"><span>${esc(C[0])}</span><b style="color:${isW(k)?"var(--lostink)":"var(--ok)"}">${isW(k)?"−":"+"}${hm(bysum[k])}</b></div>`}).join("")}</div>`:"";
   $("xtot").textContent=ks2.length?"Wadar: "+hm(gG+gW):"";
   const last=ord.length?ord[ord.length-1][0].e:"";if(!$("xs1").value&&last)$("xs1").value=last;
   if(document.activeElement!==$("note"))$("note").value=v.n||"";
