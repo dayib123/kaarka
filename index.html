@@ -13,198 +13,237 @@
 <link rel="icon" href="icon-192.png">
 <title>Kaarka Nolosha</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a calm, firm personal time card; honest about time won and lost.
-   IDEA: the office punch card / attendance sheet, turned on your own life.
-   PICTURE: today's card: large hanging times, one punch per block, a score dial.
-   COLOUR and TYPE: deep growth green field, paper card, coral for lost time; Archivo.
-   LAYOUT: green band with date + dial; card list; trends; extra tasks; schedule editor. */
+   IDEA: the office punch card turned on your own life: one card per block, punched ✓ ½ ✗.
+   PICTURE: today's dial and the stack of punch cards; five tabs like a native app.
+   COLOUR and TYPE: deep growth green band, paper cards, coral for lost time; Archivo.
+   LAYOUT: phone-first column (max 560px), sticky bottom tab bar, one view per tab. */
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f1ea,#0d1714);--card:light-dark(#ffffff,#15231e);--ink:light-dark(#14201b,#e8efe9);
---mute:light-dark(#5b6a63,#93a69c);--line:light-dark(#e3e0d6,#24352e);
---g:#0e4d3c;--g2:light-dark(#1f7a5c,#3fbf8a);--part:#d99a1e;--lost:#f2553a;--band:light-dark(#0e4d3c,#0a2e24)}
+--mute:light-dark(#5b6a63,#93a69c);--line:light-dark(#e3e0d6,#24352e);--soft:light-dark(#f3f1ea,#0f1c17);
+--g:#0e4d3c;--g2:light-dark(#1f7a5c,#3fbf8a);--part:#d99a1e;--lost:#f2553a;--lostink:light-dark(#c2412b,#ff8a73);
+--band:light-dark(#0e4d3c,#0a2e24);--hero:light-dark(#fff3ef,#2a1712);--heroline:light-dark(#f6c9bd,#5a2a1f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-header.band{background:var(--band);color:#eaf5ef;padding-top:max(clamp(24px,4vw,52px),calc(env(safe-area-inset-top) + 14px))}
-main.band{padding-bottom:max(clamp(24px,4vw,52px),calc(env(safe-area-inset-bottom) + 20px))}
-body{-webkit-tap-highlight-color:transparent}
-h1{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
-h2{font-size:22px;margin:0 0 14px;font-weight:800}
-.sub{color:#b9d6c8;margin:0}
-.top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
-.nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;align-items:center}
-button,input,select,textarea{font:inherit;font-size:16px}
-.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:transparent;color:inherit;cursor:pointer}
-.btn:hover{background:rgba(255,255,255,.1)}
-.btn.solid{background:#eaf5ef;color:var(--g);border-color:#eaf5ef;font-weight:700}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 :focus-visible{outline:3px solid var(--part);outline-offset:2px}
-.date{font-size:20px;font-weight:700;margin-inline:6px;white-space:nowrap}
-.dial{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
-.ring{width:168px;height:168px;flex:none}
-.ring text{fill:#fff;font-family:Archivo;font-weight:800}
-.figs{display:grid;gap:10px}
-.figs b{display:block;font-size:26px;line-height:1.1;white-space:nowrap}
-.figs span{font-size:14px;color:#b9d6c8}
-main .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:start}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.panel+.panel{margin-top:22px}
-.row{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-.row:first-of-type{border-top:0}
-.time{font-size:22px;font-weight:800;white-space:nowrap;line-height:1}
-.time small{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-top:4px}
-.what{font-weight:600}
-.tag{display:inline-block;font-size:13px;color:var(--mute);margin-top:2px}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
-.punch{display:flex;gap:6px}
-.p{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer;font-weight:800;font-size:15px}
+.hd{background:var(--band);color:#eaf5ef;padding:calc(env(safe-area-inset-top) + 22px) 20px 20px;display:flex;flex-direction:column;gap:4px}
+.hd .sub{font-size:14px;color:#b9d6c8}
+.hd h1{margin:0;font-size:28px;line-height:1.1;font-weight:800;text-wrap:balance}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.arrows{display:flex;gap:6px;flex:none}
+.ab{width:44px;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:18px;cursor:pointer}
+.ab:disabled{opacity:.35}
+.today{min-height:36px;padding:0 14px;border-radius:999px;border:0;background:#eaf5ef;color:#0e4d3c;font-weight:700;font-size:14px;cursor:pointer;align-self:flex-start;margin-top:6px}
+.dialrow{display:flex;align-items:center;gap:16px;margin-top:14px}
+.ring{width:112px;height:112px;flex:none}
+.ring text{fill:#fff;font-family:Archivo}
+.dialnote{font-size:15px;line-height:1.4;color:#d6ebe0}
+.dialnote b{color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.tiles div{background:rgba(255,255,255,.09);border-radius:12px;padding:10px 8px;text-align:center}
+.tiles b{display:block;font-size:17px;font-weight:800;line-height:1.15;white-space:nowrap}
+.tiles span{display:block;font-size:11px;color:#b9d6c8;margin-top:2px;white-space:nowrap}
+.tiles .lostfig b{color:#ffb3a3}
+.body{padding:16px;display:flex;flex-direction:column;gap:12px}
+.shead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2{margin:0;font-size:18px;font-weight:800}
+.muted{font-size:13px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.bk{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.bk.open{border-style:dashed;border-color:var(--g2)}
+.time{font-size:18px;font-weight:800;line-height:1.1;white-space:nowrap}
+.time small{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-top:3px}
+.what{all:unset;cursor:pointer;font-weight:600;font-size:15px;display:block;line-height:1.3}
+.what:focus-visible{outline:3px solid var(--part)}
+.bk.lost .what{text-decoration:line-through;text-decoration-color:var(--lost)}
+.tag{display:inline-block;font-size:12px;color:var(--mute);margin-top:3px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+.inlog{margin:6px 0 0;padding:0;list-style:none;font-size:13px}
+.inlog li{padding:2px 0 2px 8px;border-inline-start:3px solid var(--line);margin-top:4px}
+.inlog li b{white-space:nowrap;margin-inline-end:6px}
+.inlog .no{color:var(--mute);border-color:transparent;padding-inline-start:0}
+.gl{min-height:36px;margin-top:8px;padding:0 12px;border-radius:8px;border:1px dashed var(--g2);background:transparent;color:var(--g2);font-weight:700;cursor:pointer;font-size:13px}
+.punch{display:flex;flex-direction:column;gap:6px}
+.p{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--mute);cursor:pointer;font-weight:800;font-size:15px}
 .p[aria-pressed=true].v1{background:var(--g2);border-color:var(--g2);color:#fff}
 .p[aria-pressed=true].v5{background:var(--part);border-color:var(--part);color:#fff}
 .p[aria-pressed=true].v0{background:var(--lost);border-color:var(--lost);color:#fff}
-.inlog{margin:6px 0 0;padding:0;list-style:none;font-size:14px}.inlog li{padding:3px 0 3px 10px;border-inline-start:3px solid var(--line);margin-top:4px}.inlog li b{white-space:nowrap;margin-inline-end:6px}.inlog .no{color:var(--mute);border-color:transparent;padding-inline-start:0}
-.gl{min-height:36px;margin-top:6px;padding:0 12px;border-radius:8px;border:1px dashed var(--g2);background:transparent;color:var(--g2);font-weight:700;cursor:pointer;font-size:14px}
-.row.lost .what{text-decoration:line-through;text-decoration-color:var(--lost)}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:-4px 0 10px}
-.bars .b{display:grid;grid-template-columns:4.6em minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
-.track{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
-.fill{height:100%;border-radius:7px;background:var(--g2);transition:width .4s}
-.fill.low{background:var(--lost)}.fill.mid{background:var(--part)}
-#nc[hidden]{display:none!important}
-#waste .b{grid-template-columns:0 minmax(0,1fr) 5.5em}
-[hidden]{display:none!important}
-.wbtn{all:unset;cursor:pointer;font-weight:600;display:block}.wbtn:focus-visible{outline:3px solid var(--part)}
-.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.kp div{background:var(--bg);border-radius:12px;padding:10px 12px}
-.kp b{display:block;font-size:24px;line-height:1.1}
-.kp span{font-size:13px;color:var(--mute)}
-form.add{display:grid;grid-template-columns:minmax(0,1fr) 10em;gap:8px;margin-top:14px}
-form.add .tm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;grid-column:1/-1}
-form.add label{font-size:13px;color:var(--mute)}
-.x .tr{font-weight:800;white-space:nowrap;font-size:17px;line-height:1.1}.x .tr small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
-.sum{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.sum span{background:var(--bg);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
-input,select,textarea{min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 10px;width:100%}
+input,select,textarea{min-height:44px;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 12px;width:100%}
 textarea{min-height:90px;resize:vertical}
-.solid2{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--g2);color:#fff;font-weight:700;cursor:pointer}
-.x{display:grid;grid-template-columns:auto 4.6em minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.x input[type=checkbox]{width:24px;height:24px;min-height:0}
-.x.done .t{text-decoration:line-through;color:var(--mute)}
+label.lb{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.btn1{min-height:48px;padding:0 16px;border-radius:12px;border:0;background:var(--g2);color:#fff;font-weight:700;cursor:pointer}
+.btn2{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--g2);background:transparent;color:var(--g2);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.btnd{min-height:44px;border:1px dashed var(--g2);border-radius:12px;background:transparent;color:var(--g2);font-weight:700;cursor:pointer}
 .del{min-height:44px;min-width:44px;border:0;background:transparent;color:var(--mute);cursor:pointer;font-size:20px}
-.empty{color:var(--mute);font-size:14px;margin:8px 0 0}
-details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
-.ed{display:grid;grid-template-columns:6.5em 5em minmax(0,1fr) 9em auto;gap:6px;margin:6px 0}
-.status{font-size:13px;color:var(--mute);margin-top:12px}
-@media(max-width:860px){.top,main .grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.row{grid-template-columns:4.4em minmax(0,1fr)}.punch{grid-column:1/-1}.time{font-size:19px}
-form.add{grid-template-columns:minmax(0,1fr)}form.add .tm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form.add .tm button{grid-column:1/-1}.x{grid-template-columns:auto 4.2em minmax(0,1fr) auto}.x .hm{display:none}
-.ed{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ed .nm{grid-column:1/-1}.ring{width:140px;height:140px}}
-@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px}
+.chk input{width:22px;height:22px;min-height:0;flex:none}
+.x{display:grid;grid-template-columns:24px 52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.x input[type=checkbox]{width:22px;height:22px;min-height:0}
+.x .tr{font-weight:800;font-size:16px;line-height:1.1;white-space:nowrap}.x .tr small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.x .t{font-weight:600;font-size:15px}
+.sum{display:flex;flex-wrap:wrap;gap:6px}
+.sum span{background:var(--soft);border-radius:999px;padding:5px 10px;font-size:13px;white-space:nowrap}
+.sum .g{background:light-dark(#e5f4e4,#163322)}.sum .l{background:light-dark(#fbebeb,#3a1a16)}
+.kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kp div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kp b{display:block;font-size:22px;font-weight:800;line-height:1.1}
+.kp span{font-size:12px;color:var(--mute)}
+.kp .lostfig b{color:var(--lostink)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;height:130px}
+.wb{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.wb .bar{width:24px;border-radius:6px 6px 2px 2px;background:var(--g2);min-height:3px;transition:height .4s}
+.wb .bar.low{background:var(--lost)}.wb .bar.mid{background:var(--part)}.wb .bar.none{background:var(--line)}
+.wb span{font-size:11px;color:var(--mute)}.wb b{font-size:11px}
+.hb{display:flex;flex-direction:column;gap:4px}
+.hb .top{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.hb .top b{white-space:nowrap}
+.track{height:12px;background:var(--line);border-radius:6px;overflow:hidden}
+.fill{height:100%;border-radius:6px;background:var(--g2);transition:width .4s}
+.fill.low{background:var(--lost)}.fill.mid{background:var(--part)}
+.hero{background:var(--hero);border:1px solid var(--heroline);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.hero .k{font-size:12px;font-weight:700;color:var(--lostink);letter-spacing:.02em}
+.hero b{font-size:26px;font-weight:800;line-height:1.1}
+.tot{display:flex;align-items:center;gap:12px}
+.tot b{font-size:28px;font-weight:800;color:var(--lostink);white-space:nowrap}
+.ed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.ed .nm{grid-column:1/-1}
+.ed .row2{grid-column:1/-1;display:flex;gap:6px}
+.status{font-size:13px;color:var(--mute);margin:0}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;text-decoration:none;color:var(--mute);font-size:11px}
+.tabs a[aria-current=page]{color:var(--g2);font-weight:700}
+.tabs svg{width:22px;height:22px}
+@media(prefers-reduced-motion:reduce){.fill,.wb .bar{transition:none}}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap top">
-  <div>
-    <h1 id="headline">Kaarka Nolosha: maanta wali lama calaamadin</h1>
-    <p class="sub">Maalintaadu: 4:45 – 22:00. Calaamadee hawl kasta: ✓ waa la qabtay, ½ qayb ahaan, ✗ waqtigaas waa lumay.</p>
-    <div class="nav">
-      <button class="btn" id="prev" aria-label="Maalintii hore">‹</button>
-      <span class="date" id="dlabel"></span>
-      <button class="btn" id="next" aria-label="Maalinta xigta">›</button>
-      <button class="btn solid" id="today">Maanta</button>
-    </div>
-  </div>
-  <div class="dial">
-    <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Heerka maanta">
-      <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="12"/>
-      <circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="#5fe0a5" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="0 314"/>
-      <text id="pct" x="60" y="62" text-anchor="middle" font-size="30">–</text>
-      <text x="60" y="82" text-anchor="middle" font-size="11" font-weight="500" opacity=".8">heerka maanta</text>
-    </svg>
-    <div class="figs">
-      <div><b id="gain">0 s</b><span>waqti la helay</span></div>
-      <div><b id="lose">0 s</b><span>waqti lumay</span></div>
-      <div><b id="mark">0/0</b><span>hawlo la calaamadeeyay</span></div>
-    </div>
-  </div>
-</div></header>
+<div class="app">
 
-<main class="band"><div class="wrap grid">
-  <div>
-    <section class="panel">
-      <h2>Jadwalka maanta</h2>
-      <div class="legend" id="legend"></div>
-      <button class="gl" id="bnew" type="button" style="margin:0 0 10px">+ Ku dar hawl jadwal ah</button>
-      <form id="bf" hidden class="add" style="grid-template-columns:minmax(0,1fr);margin:0 0 12px;background:var(--bg);padding:12px;border-radius:12px">
-        <input id="bn" placeholder="Magaca hawsha: qor wax kasta" required aria-label="Magaca hawsha">
-        <input id="bc" list="catlist" placeholder="Nooca (qor ama dooro)" autocomplete="off" aria-label="Nooca hawsha">
-        <div class="tm"><div><label for="bt">Bilow</label><input id="bt" type="time" required></div><div><label for="be">Dhammaad</label><input id="be" type="time" required></div><button class="solid2" style="align-self:end">Keydi</button></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="del" id="bdel" hidden style="font-size:15px;color:var(--lost)">Tirtir hawshan</button><button type="button" class="del" id="bx" style="font-size:15px">Jooji</button></div>
-      </form>
-      <div id="rows"></div>
-    </section>
-    <section class="panel">
-      <h2>Diiwaanka: wixii aan qabtay</h2>
-      <p class="empty" style="margin:-6px 0 6px">Gacanta ku geli: saacadda, nooca hawsha iyo waxa aad qabatay.</p>
+<section class="view" id="v-maanta">
+  <header class="hd">
+    <div class="hrow">
+      <div><span class="sub" id="dlabel"></span><h1 id="headline">Maanta wali lama calaamadin</h1></div>
+      <div class="arrows"><button class="ab" id="prev" aria-label="Maalintii hore">‹</button><button class="ab" id="next" aria-label="Maalinta xigta">›</button></div>
+    </div>
+    <button class="today" id="today" hidden>← Ku noqo maanta</button>
+    <div class="dialrow">
+      <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Heerka maanta">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="12"/>
+        <circle id="arc" cx="60" cy="60" r="50" fill="none" stroke="#5fe0a5" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="0 314.16"/>
+        <text id="pct" x="60" y="64" text-anchor="middle" font-size="28" font-weight="800">–</text>
+        <text x="60" y="82" text-anchor="middle" font-size="10" fill="#b9d6c8">heerka maanta</text>
+      </svg>
+      <p class="dialnote" id="dialnote">Calaamadee hawl kasta: ✓ la qabtay, ½ qayb, ✗ lumay.</p>
+    </div>
+    <div class="tiles">
+      <div><b id="gain">0 d</b><span>La helay</span></div>
+      <div class="lostfig"><b id="lose">0 d</b><span>Lumay</span></div>
+      <div><b id="mark">0/0</b><span>Calaamad</span></div>
+      <div><b id="streak2">0</b><span>Xariiq</span></div>
+    </div>
+  </header>
+  <div class="body">
+    <div class="shead"><h2>Jadwalka maanta</h2><span class="muted" id="span">4:45 – 22:00</span></div>
+    <div class="legend" id="legend"></div>
+    <button class="btnd" id="bnew" type="button">+ Ku dar hawl jadwal ah</button>
+    <form id="bf" hidden class="card">
+      <h2 id="bft">Hawl cusub</h2>
+      <input id="bn" placeholder="Magaca hawsha: qor wax kasta" required aria-label="Magaca hawsha">
+      <input id="bc" list="catlist" placeholder="Nooca (qor ama dooro)" autocomplete="off" aria-label="Nooca hawsha">
+      <div class="two"><label class="lb" for="bt">Bilow<input id="bt" type="time" required></label><label class="lb" for="be">Dhammaad<input id="be" type="time" required></label></div>
+      <button class="btn1">Keydi</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between"><button type="button" class="del" id="bdel" hidden style="font-size:15px;color:var(--lostink)">Tirtir hawshan</button><button type="button" class="del" id="bx" style="font-size:15px">Jooji</button></div>
+    </form>
+    <div id="rows" style="display:flex;flex-direction:column;gap:10px"></div>
+    <div class="card"><h2>Maxaan bartay maanta?</h2><textarea id="note" placeholder="Hal cashar, hal guul, hal shay aan berri hagaajinayo..."></textarea></div>
+  </div>
+</section>
+
+<section class="view" id="v-diiwaan" hidden>
+  <header class="hd"><span class="sub" id="dlabel2"></span><h1>Diiwaanka</h1></header>
+  <div class="body">
+    <form class="card" id="addf">
+      <h2>Geli wixii aad qabatay</h2>
+      <input id="xt" placeholder="Maxaad qabatay? tusaale: Excel Pivot Tables baray" required aria-label="Maxaad qabatay">
+      <input id="xcn" list="catlist" placeholder="Nooca: qor wax kasta (tusaale TikTok)" autocomplete="off" aria-label="Nooca hawsha">
+      <datalist id="catlist"></datalist>
+      <label class="chk" id="xcwl" hidden><input type="checkbox" id="xcw" checked> Nooc cusub: waa waqti lumay</label>
+      <div class="two"><label class="lb" for="xs1">Bilow<input id="xs1" type="time" required></label><label class="lb" for="xe1">Dhammaad<input id="xe1" type="time" required></label></div>
+      <button class="btn1">+ Ku dar</button>
+    </form>
+    <div class="card" style="gap:0">
+      <div class="shead" style="padding-bottom:8px"><h2>Maanta</h2><span class="muted" id="xtot"></span></div>
       <div id="xs"></div>
-      <div class="sum" id="xsum"></div>
-      <form class="add" id="addf">
-        <input id="xt" placeholder="Maxaad qabatay? tusaale: Excel Pivot Tables baray" required>
-        <input id="xcn" list="catlist" placeholder="Nooca: qor wax kasta (tusaale TikTok)" autocomplete="off" aria-label="Nooca hawsha">
-        <datalist id="catlist"></datalist>
-        <label id="xcwl" hidden style="grid-column:1/-1;display:flex;gap:8px;align-items:center;font-size:15px"><input type="checkbox" id="xcw" checked style="width:22px;height:22px;min-height:0;flex:none"> Nooc cusub: waa waqti lumay</label>
-        <div class="tm"><div><label for="xs1">Bilow</label><input id="xs1" type="time" required></div><div><label for="xe1">Dhammaad</label><input id="xe1" type="time" required></div><button class="solid2" style="align-self:end">+ Ku dar</button></div>
-      </form>
-    </section>
-    <section class="panel">
-      <h2>Maxaan bartay maanta?</h2>
-      <textarea id="note" placeholder="Hal cashar, hal guul, hal shay aan berri hagaajinayo..."></textarea>
-    </section>
+      <div class="sum" id="xsum" style="padding-top:10px"></div>
+    </div>
   </div>
-  <div>
-    <section class="panel">
-      <h2>Horumarka 30-kii maalmood</h2>
-      <div class="kp">
-        <div><b id="avg">–</b><span>celcelis heer</span></div>
-        <div><b id="streak">0</b><span>maalmood ≥70% (xariq)</span></div>
-        <div><b id="lost30">0 s</b><span>waqti lumay</span></div>
-      </div>
-      <h2 style="font-size:17px">7-dii maalmood ee u dambeeyay</h2>
-      <div class="bars" id="week"></div>
-    </section>
-    <section class="panel">
-      <h2>Heerka qayb kasta (30 maalmood)</h2>
-      <div class="bars" id="cats"></div>
-      <p class="empty" id="catnote"></p>
-    </section>
-    <section class="panel">
-      <h2>Waxa waqtiga kaa cuna (30 maalmood)</h2>
-      <div class="bars" id="waste"></div>
-      <p class="empty" id="wastenote"></p>
-    </section>
-    <section class="panel">
-      <details>
-        <summary>Wax ka beddel jadwalka</summary>
-        <div id="eds"></div>
-        <button class="solid2" id="addb" style="margin-top:8px">+ Hawl jadwal</button>
-        <button class="del" id="reset" style="font-size:14px;margin-inline-start:8px">Dib u celi jadwalkii asalka</button>
-      <h2 style="font-size:17px;margin-top:18px">Noocyada (liiska dropdown-ka)</h2>
-        <div id="catl"></div>
-        <form id="catf" class="add" style="grid-template-columns:minmax(0,1fr)"><input id="cn" placeholder="Nooc cusub, tusaale: TikTok" required><label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" id="cw" checked style="width:22px;height:22px;min-height:0;flex:none"> Waa waqti lumay</label><button class="solid2">+ Ku dar nooc</button></form>
-      </details>
-      <p class="status" id="status">Xogta waa la soo raraya…</p>
-    </section>
-    <section class="panel">
-      <h2>Kayd (Backup)</h2>
-      <p class="empty" style="margin:0 0 10px">Xogtu waxay ku jirtaa taleefankan oo keliya. Toddobaad kasta soo deji kayd, kuna keydi Files ama iCloud.</p>
-      <button class="solid2" id="exp">Soo deji kayd</button>
-      <label class="solid2" style="display:inline-flex;align-items:center;margin-inline-start:8px;background:var(--g)">Soo celi kayd<input type="file" id="imp" accept="application/json,.json" hidden></label>
-    </section>
-  </div>
-</div></main>
+</section>
 
+<section class="view" id="v-horumar" hidden>
+  <header class="hd"><span class="sub">Horumarka 30-kii maalmood</span><h1 id="havg">Celcelis: –</h1></header>
+  <div class="body">
+    <div class="kp">
+      <div><b id="avg">–</b><span>celcelis heer</span></div>
+      <div><b id="streak">0</b><span>xariiq ≥70%</span></div>
+      <div class="lostfig"><b id="lost30">0 d</b><span>waqti lumay</span></div>
+    </div>
+    <div class="card"><h2 style="font-size:17px">7-dii maalmood ee u dambeeyay</h2><div class="week" id="week"></div></div>
+    <div class="card"><h2 style="font-size:17px">Heerka qayb kasta</h2><div id="cats" style="display:flex;flex-direction:column;gap:10px"></div><p class="muted" id="catnote" style="margin:0"></p></div>
+  </div>
+</section>
+
+<section class="view" id="v-lumay" hidden>
+  <header class="hd"><span class="sub">Waxa waqtiga kaa cuna</span><h1>Waqtiga lumay</h1></header>
+  <div class="body">
+    <div class="hero"><span class="k">KAN UGU HORREEYA EE AAD XAKAMAYSO</span><b id="wtop">Weli xog ma jirto</b><span class="muted" id="wtopsub">Diiwaanka ku geli waxyaabaha waqtiga kaa lumiya, ama jadwalka ku calaamadee ✗.</span></div>
+    <div class="card"><h2 style="font-size:17px">Waxa waqtiga kaa cuna (30 maalmood)</h2><div id="waste" style="display:flex;flex-direction:column;gap:12px"></div><p class="muted" id="wastenote" style="margin:0"></p></div>
+    <div class="card tot"><b id="lost30b">0 d</b><span class="muted">Wadarta waqtiga lumay 30-kii maalmood ee u dambeeyay.</span></div>
+  </div>
+</section>
+
+<section class="view" id="v-dejin" hidden>
+  <header class="hd"><span class="sub">Jadwalka, noocyada iyo kaydka</span><h1>Dejinta</h1></header>
+  <div class="body">
+    <div class="card" style="gap:0">
+      <h2 style="font-size:17px;margin-bottom:6px">Jadwalka maalinta</h2>
+      <div id="eds"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:10px"><button class="btnd" id="addb" style="flex:1">+ Hawl jadwal</button><button class="del" id="reset" style="font-size:14px">Dib u celi asalka</button></div>
+    </div>
+    <div class="card" style="gap:0">
+      <h2 style="font-size:17px;margin-bottom:6px">Noocyada aad samaysay</h2>
+      <div id="catl"></div>
+      <form id="catf" style="display:flex;flex-direction:column;gap:8px;padding-top:10px">
+        <div style="display:flex;gap:8px"><input id="cn" placeholder="Nooc cusub, tusaale: Netflix" required aria-label="Nooc cusub"><button class="btn1" style="flex:none;min-height:44px">Ku dar</button></div>
+        <label class="chk"><input type="checkbox" id="cw" checked> Waa waqti lumay</label>
+      </form>
+    </div>
+    <div class="card">
+      <h2 style="font-size:17px">Kayd (Backup)</h2>
+      <p class="muted" style="margin:0">Toddobaad kasta soo deji kayd, kuna keydi Files ama iCloud.</p>
+      <div class="two"><button class="btn1" id="exp">Soo deji kayd</button><label class="btn2">Soo celi kayd<input type="file" id="imp" accept="application/json,.json" hidden></label></div>
+      <p class="status" id="status">Xogta waa la soo raraya…</p>
+    </div>
+  </div>
+</section>
+
+</div>
+<nav class="tabs" aria-label="Qaybaha app-ka"><div class="in">
+  <a href="#maanta" data-t="maanta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Maanta</a>
+  <a href="#diiwaan" data-t="diiwaan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Diiwaan</a>
+  <a href="#horumar" data-t="horumar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Horumar</a>
+  <a href="#lumay" data-t="lumay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Lumay</a>
+  <a href="#dejin" data-t="dejin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6"/></svg>Dejin</a>
+</div></nav>
 <script>
 {
 const BASE={sk:["Xirfad cusub","#2a7de1"],sp:["Ruuxi","#1f9d6b"],he:["Caafimaad & Gym","#d94f8a"],fa:["Qoys & nasasho","#c98a12"],wo:["Shaqo","#7a5cc7"],fi:["Lacag","#178a8a"],w1:["Taleefan / Social media","#f2553a",1],w2:["Sheeko & fadhi","#e8743b",1],w3:["Hurdo dheeraad","#b5523b",1],ws:["Waqti lumay (kale)","#d9412a",1]};
@@ -260,7 +299,7 @@ function cls(p){return p<50?"low":p<70?"mid":""}
 
 function render(){
   const dt=parse(cur),v=day(cur);
-  $("dlabel").textContent=DAYS[dt.getDay()]+", "+dt.getDate()+" "+MON[dt.getMonth()]+" "+dt.getFullYear();
+  const DL=DAYS[dt.getDay()]+", "+dt.getDate()+" "+MON[dt.getMonth()]+" "+dt.getFullYear();$("dlabel").textContent=DL;$("dlabel2").textContent=DL;$("today").hidden=cur===TODAY;
   $("next").disabled=cur>=TODAY;
   fillXc();const sc=score(cur),p=sc?sc.p:0;
   $("pct").textContent=sc?p+"%":"–";
@@ -268,48 +307,55 @@ function render(){
   $("arc").setAttribute("stroke",p<50?"#ff7a5c":p<70?"#f2b53a":"#5fe0a5");
   $("gain").textContent=hm(sc?sc.got:0);$("lose").textContent=hm(sc?sc.lost:0);
   $("mark").textContent=(sc?sc.mk:0)+"/"+blocks.length;
-  $("headline").textContent=!sc?(cur===TODAY?"Kaarka Nolosha: maanta wali lama calaamadin":"Kaarka Nolosha: maalintan lama calaamadin"):p>=85?"Maalin heer sare ah: "+p+"%":p>=70?"Maalin wanaagsan: "+p+"%":p>=50?"Maalin dhexdhexaad ah: "+p+"%":"Waqti badan ayaa lumay: "+p+"%";
+  const left=blocks.length-(sc?sc.mk:0);$("dialnote").innerHTML=!sc?"Calaamadee hawl kasta: <b>✓</b> la qabtay, <b>½</b> qayb, <b>✗</b> lumay.":left?`<b>${left}</b> hawl ayaa weli aan la calaamadin. Habeenkii ku dhammee.`:"Dhammaan hawlaha waa la calaamadeeyay. <b>Shaqo wanaagsan!</b>";
+  $("headline").textContent=!sc?(cur===TODAY?"Maanta wali lama calaamadin":"Maalintan lama calaamadin"):p>=85?"Maalin heer sare ah: "+p+"%":p>=70?"Maalin wanaagsan: "+p+"%":p>=50?"Maalin dhexdhexaad ah: "+p+"%":"Waqti badan ayaa lumay: "+p+"%";
   $("rows").innerHTML=blocks.map(b=>{const s=v.s[b.id];const C=CATS[b.c]||CATS.sk;
-    return `<div class="row ${s===0?"lost":""}"><div class="time">${esc(b.t)}<small>– ${esc(b.e)}</small></div>
-    <div><button class="what wbtn" data-eb="${esc(b.id)}" aria-label="Beddel ${esc(b.n)}">${esc(b.n)} <span class="tag">✎</span></button><span class="tag"><i class="dot" style="background:${C[1]}"></i>${esc(C[0])} · ${hm(mins(b.t,b.e))}</span>${(()=>{const L=(v.x||[]).filter(x=>x.d&&inBlock(x,b)).sort((a,c)=>a.s.localeCompare(c.s));
-      return `<ul class="inlog">${L.length?L.map(x=>`<li style="border-color:${(CATS[x.c]||CATS.sk)[1]}"><b>${esc(x.s)}–${esc(x.e)}</b>${esc(x.t)}</li>`).join(""):`<li class="no">Waqtigan wax lama gelin.</li>`}</ul>`})()}<button class="gl" data-gl="${esc(b.id)}">+ Geli wixii aad qabatay</button></div>
+    const L=(v.x||[]).filter(x=>x.d&&inBlock(x,b)).sort((a,c)=>a.s.localeCompare(c.s));
+    return `<div class="bk ${s===0?"lost":""} ${s==null?"open":""}"><div class="time">${esc(b.t)}<small>– ${esc(b.e)}</small></div>
+    <div><button class="what" data-eb="${esc(b.id)}" aria-label="Beddel ${esc(b.n)}">${esc(b.n)} <span class="tag">✎</span></button><span class="tag"><i class="dot" style="background:${C[1]}"></i>${esc(C[0])} · ${hm(mins(b.t,b.e))}</span>
+    <ul class="inlog">${L.length?L.map(x=>`<li style="border-color:${(CATS[x.c]||CATS.sk)[1]}"><b>${esc(x.s)}–${esc(x.e)}</b>${esc(x.t)}</li>`).join(""):`<li class="no">${s==null?"Weli lama calaamadin":"Waqtigan wax lama gelin."}</li>`}</ul>
+    <button class="gl" data-gl="${esc(b.id)}">+ Geli wixii aad qabatay</button></div>
     <div class="punch">${[[1,"✓","v1","Waa la qabtay"],[0.5,"½","v5","Qayb ahaan"],[0,"✗","v0","Waa lumay"]].map(([val,l,k,a])=>`<button class="p ${k}" data-b="${esc(b.id)}" data-v="${val}" aria-pressed="${s===val}" aria-label="${a}">${l}</button>`).join("")}</div></div>`}).join("");
+  if(blocks.length)$("span").textContent=blocks[0].t+" – "+blocks[blocks.length-1].e;
   const xs=v.x||[];
   const ord=xs.map((x,i)=>[x,i]).sort((a,b)=>String(a[0].s||"99").localeCompare(String(b[0].s||"99")));
   const bysum={};for(const x of xs)if(x.d)bysum[x.c]=(bysum[x.c]||0)+x.m;
-  $("xs").innerHTML=xs.length?ord.map(([x,i])=>`<div class="x"><input type="checkbox" data-i="${i}" ${x.d?"checked":""} aria-label="Waa la qabtay"><div class="tr">${esc(x.s||"–")}<small>– ${esc(x.e||"")}</small></div><div><div class="t">${esc(x.t)}</div><span class="tag"><i class="dot" style="background:${(CATS[x.c]||CATS.sk)[1]}"></i>${esc((CATS[x.c]||CATS.sk)[0])}</span></div><span class="num tag hm">${hm(x.m)}</span><button class="del" data-del="${i}" aria-label="Tirtir">×</button></div>`).join(""):`<p class="empty">Weli wax lama gelin maanta.</p>`;
-  const ks2=Object.keys(bysum);$("xsum").innerHTML=ks2.length?ks2.map(k=>`<span><i class="dot" style="background:${(CATS[k]||CATS.sk)[1]}"></i>${esc((CATS[k]||CATS.sk)[0])}: <b>${hm(bysum[k])}</b></span>`).join("")+`<span>Wadar: <b>${hm(ks2.reduce((a,k)=>a+bysum[k],0))}</b></span>`:"";
+  $("xs").innerHTML=xs.length?ord.map(([x,i])=>`<div class="x"><input type="checkbox" data-i="${i}" ${x.d?"checked":""} aria-label="Waa la qabtay"><div class="tr">${esc(x.s||"–")}<small>– ${esc(x.e||"")}</small></div><div><div class="t">${esc(x.t)}</div><span class="tag"><i class="dot" style="background:${(CATS[x.c]||CATS.sk)[1]}"></i>${esc((CATS[x.c]||CATS.sk)[0])} · ${hm(x.m)}</span></div><button class="del" data-del="${i}" aria-label="Tirtir">×</button></div>`).join(""):`<p class="muted" style="margin:6px 0">Weli wax lama gelin maanta.</p>`;
+  const ks2=Object.keys(bysum);const gW=ks2.filter(k=>isW(k)).reduce((a,k)=>a+bysum[k],0),gG=ks2.filter(k=>!isW(k)).reduce((a,k)=>a+bysum[k],0);
+  $("xsum").innerHTML=ks2.length?`<span class="g">Faa'iido: <b>${hm(gG)}</b></span><span class="l">Lumay: <b>${hm(gW)}</b></span>`+ks2.map(k=>`<span><i class="dot" style="background:${(CATS[k]||CATS.sk)[1]}"></i>${esc((CATS[k]||CATS.sk)[0])}: <b>${hm(bysum[k])}</b></span>`).join(""):"";
+  $("xtot").textContent=ks2.length?"Wadar: "+hm(gG+gW):"";
   const last=ord.length?ord[ord.length-1][0].e:"";if(!$("xs1").value&&last)$("xs1").value=last;
   if(document.activeElement!==$("note"))$("note").value=v.n||"";
   stats();
 }
 function stats(){
   let w="";for(let i=6;i>=0;i--){const d=add(cur,-i),s=score(d),dt=parse(d);
-    w+=`<div class="b"><span>${DAYS[dt.getDay()].slice(0,3)} ${dt.getDate()}</span><div class="track"><div class="fill ${s?cls(s.p):""}" style="width:${s?s.p:0}%"></div></div><span class="num">${s?s.p+"%":"–"}</span></div>`}
+    w+=`<div class="wb"><b>${s?s.p+"%":"–"}</b><div class="bar ${s?cls(s.p):"none"}" style="height:${s?Math.max(3,s.p*0.85):3}px"></div><span>${DAYS[dt.getDay()].slice(0,3)}</span></div>`}
   $("week").innerHTML=w;
   let sum=0,n=0,lost=0,cat={};
   for(let i=0;i<30;i++){const d=add(cur,-i),s=score(d);if(s){sum+=s.p;n++;lost+=s.lost}
     const v=days[d];if(!v)continue;
     for(const b of blocks){const st=v.s[b.id];if(st==null)continue;const m=mins(b.t,b.e);(cat[b.c]??=[0,0]);cat[b.c][0]+=m*st;cat[b.c][1]+=m}
     for(const x of v.x||[]){if(!x.d||isW(x.c))continue;const m=effM(x,v);if(!m)continue;(cat[x.c]??=[0,0]);cat[x.c][0]+=m;cat[x.c][1]+=m}}
-  $("avg").textContent=n?Math.round(sum/n)+"%":"–";$("lost30").textContent=hm(lost);
+  $("avg").textContent=n?Math.round(sum/n)+"%":"–";$("havg").textContent=n?"Celcelis: "+Math.round(sum/n)+"%":"Celcelis: –";$("lost30").textContent=hm(lost);$("lost30b").textContent=hm(lost);
   let st=0;for(let i=0;i<365;i++){const s=score(add(cur,-i));if(s&&s.p>=70)st++;else if(i===0&&!s&&cur===TODAY)continue;else break}
-  $("streak").textContent=st;
+  $("streak").textContent=st;$("streak2").textContent=st?st+" maalin":"0";
   const ks=Object.keys(CATS).filter(k=>cat[k]);
-  $("cats").innerHTML=ks.map(k=>{const p=Math.round(cat[k][0]/cat[k][1]*100);return `<div class="b"><span style="grid-column:1/-1;margin-bottom:-6px"><i class="dot" style="background:${CATS[k][1]}"></i>${CATS[k][0]}</span><span></span><div class="track"><div class="fill ${cls(p)}" style="width:${p}%"></div></div><span class="num">${p}%</span></div>`}).join("");
+  $("cats").innerHTML=ks.map(k=>{const p=Math.round(cat[k][0]/cat[k][1]*100);return `<div class="hb"><div class="top"><span><i class="dot" style="background:${CATS[k][1]}"></i>${esc(CATS[k][0])}</span><b>${p}%</b></div><div class="track"><div class="fill ${cls(p)}" style="width:${p}%"></div></div></div>`}).join("")||`<p class="muted" style="margin:0">Weli xog ma jirto.</p>`;
   const wst={};let bl=0;
   for(let i=0;i<30;i++){const d=add(cur,-i),v=days[d];if(!v)continue;
     for(const b of blocks){const st=v.s[b.id];if(st!=null&&st<1)bl+=mins(b.t,b.e)*(1-st)}
     for(const x of v.x||[]){if(!x.d||!isW(x.c))continue;const m=effM(x,v);if(m)wst[x.c]=(wst[x.c]||0)+m}}
-  const WL=Object.entries(wst).map(([k,m])=>[(CATS[k]||["Waqti lumay","#d9412a"])[0],(CATS[k]||["","#d9412a"])[1],m]);if(bl)WL.push(["Jadwal aan la qaban (✗ / ½)","#9e9e9e",bl]);WL.sort((a,b)=>b[2]-a[2]);
+  const WL=Object.entries(wst).map(([k,m])=>[(CATS[k]||["Waqti lumay","#d9412a"])[0],(CATS[k]||["","#d9412a"])[1],m]);if(bl)WL.push(["Jadwal la seegay (✗ ½)","#9e9e9e",bl]);WL.sort((a,b)=>b[2]-a[2]);
   const mx=WL.length?WL[0][2]:1;
-  $("waste").innerHTML=WL.map(([n,c,m])=>`<div class="b"><span style="grid-column:1/-1;margin-bottom:-6px"><i class="dot" style="background:${esc(c)}"></i>${esc(n)}</span><span></span><div class="track"><div class="fill low" style="width:${Math.round(m/mx*100)}%"></div></div><span class="num">${hm(m)}</span></div>`).join("");
+  $("waste").innerHTML=WL.map(([n,c,m])=>`<div class="hb"><div class="top"><span><i class="dot" style="background:${esc(c)}"></i>${esc(n)}</span><b>${hm(m)}</b></div><div class="track"><div class="fill low" style="width:${Math.round(m/mx*100)}%"></div></div><span class="muted">≈${hm(m/30)} maalintii</span></div>`).join("");
+  if(WL.length){$("wtop").textContent=WL[0][0]+" · "+hm(WL[0][2]);$("wtopsub").textContent="≈"+hm(WL[0][2]/30)+" maalintii. Hadafka: toddobaadkan ka yaree badh.";}else{$("wtop").textContent="Weli xog ma jirto";$("wtopsub").textContent="Diiwaanka ku geli waxyaabaha waqtiga kaa lumiya, ama jadwalka ku calaamadee ✗."}
   $("wastenote").textContent=WL.length?"Ugu badan: "+WL[0][0]+" ("+hm(WL[0][2])+", ≈"+hm(WL[0][2]/30)+" maalintii). Kani waa kan ugu horreeya ee aad xakameyso.":"Diiwaanka ku geli waxyaabaha waqtiga kaa lumiya (nooca \"Waqti lumay\"), halkan ayay ka muuqan doonaan.";
   const low=ks.map(k=>[k,cat[k][0]/cat[k][1]]).sort((a,b)=>a[1]-b[1])[0];
   $("catnote").textContent=ks.length?(low[1]<0.7?"Qaybta ugu daciifsan: "+CATS[low[0]][0]+". Toddobaadkan halkaas xoogga saar.":"Dhammaan qaybaha waa ka sarreeyaan 70%. Sii wad."):"Marka aad maalmo calaamadeyso, halkan ayaa ka muuqan doona qaybta aad ka lumineyso waqtiga.";
 }
 function renderEd(){renderCats();
-  $("eds").innerHTML=blocks.map((b,i)=>`<div class="ed"><input type="time" value="${esc(b.t)}" data-k="t" data-i="${i}" aria-label="Bilow"><input type="time" value="${esc(b.e)}" data-k="e" data-i="${i}" aria-label="Dhammaad"><input class="nm" value="${esc(b.n)}" data-k="n" data-i="${i}" aria-label="Magaca"><select data-k="c" data-i="${i}" aria-label="Qaybta">${Object.entries(CATS).map(([k,c])=>`<option value="${k}" ${b.c===k?"selected":""}>${c[0]}</option>`).join("")}</select><button class="del" data-rm="${i}" aria-label="Ka saar">×</button></div>`).join("");
+  $("eds").innerHTML=blocks.map((b,i)=>`<div class="ed"><input class="nm" value="${esc(b.n)}" data-k="n" data-i="${i}" aria-label="Magaca"><input type="time" value="${esc(b.t)}" data-k="t" data-i="${i}" aria-label="Bilow"><input type="time" value="${esc(b.e)}" data-k="e" data-i="${i}" aria-label="Dhammaad"><div class="row2"><select data-k="c" data-i="${i}" aria-label="Qaybta">${Object.entries(CATS).filter(([k,c])=>!c[3]||k===b.c).map(([k,c])=>`<option value="${k}" ${b.c===k?"selected":""}>${esc(c[0])}</option>`).join("")}</select><button class="del" data-rm="${i}" aria-label="Ka saar ${esc(b.n)}">×</button></div></div>`).join("");
 }
 const saveBlocks=()=>{blocks.sort((a,b)=>a.t.localeCompare(b.t));saveSettings();render()};
 
@@ -317,10 +363,10 @@ function fillXc(){$("catlist").innerHTML=Object.values(CATS).filter(c=>!c[3]).ma
 function resolveCat(name,w){const L=name.toLowerCase();for(const[k,c]of Object.entries(CATS))if(c[0].toLowerCase()===L){const cu=custom.find(x=>x.k===k);if(cu&&cu.h){cu.h=false;buildCats();saveSettings()}return k}
   const k="c"+Date.now().toString(36)+Math.floor(Math.random()*99);custom.push({k,n:name,col:PAL[custom.length%PAL.length],w:!!w});buildCats();saveSettings();return k}
 function renderCats(){const L=custom.map((c,i)=>[c,i]).filter(([c])=>!c.h);
-  $("catl").innerHTML=L.length?L.map(([c,i])=>`<div class="x" style="grid-template-columns:minmax(0,1fr) auto"><div><i class="dot" style="background:${esc(c.col)}"></i>${esc(c.n)} <span class="tag">· ${c.w?"waqti lumay":"faa'iido"}</span></div><button class="del" data-cdel="${i}" aria-label="Ka saar">×</button></div>`).join(""):`<p class="empty">Weli nooc cusub lama darin.</p>`}
+  $("catl").innerHTML=L.length?L.map(([c,i])=>`<div class="x" style="grid-template-columns:minmax(0,1fr) auto"><div><i class="dot" style="background:${esc(c.col)}"></i>${esc(c.n)} <span class="tag">· ${c.w?"waqti lumay":"faa'iido"}</span></div><button class="del" data-cdel="${i}" aria-label="Ka saar">×</button></div>`).join(""):`<p class="muted" style="margin:6px 0">Weli nooc cusub lama darin.</p>`}
 const saveSettings=()=>save("settings",{blocks,cats:custom});
 $("legend").innerHTML='<span>✓ = la qabtay (100%)</span><span>½ = qayb (50%)</span><span>✗ = lumay (0%)</span>';
-$("rows").addEventListener("click",e=>{const eb=e.target.closest("[data-eb]");if(eb){openB(blocks.find(x=>x.id===eb.dataset.eb));return}const g=e.target.closest(".gl");if(g){const bl=blocks.find(x=>x.id===g.dataset.gl);if(bl){$("xs1").value=bl.t;$("xe1").value=bl.e;$("xcn").value=(CATS[bl.c]||CATS.sk)[0];$("xcwl").hidden=true;$("addf").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("xt").focus(),350)}return}
+$("rows").addEventListener("click",e=>{const eb=e.target.closest("[data-eb]");if(eb){openB(blocks.find(x=>x.id===eb.dataset.eb));return}const g=e.target.closest(".gl");if(g){const bl=blocks.find(x=>x.id===g.dataset.gl);if(bl){$("xs1").value=bl.t;$("xe1").value=bl.e;$("xcn").value=(CATS[bl.c]||CATS.sk)[0];$("xcwl").hidden=true;go("diiwaan");setTimeout(()=>$("xt").focus(),350)}return}
   const b=e.target.closest(".p");if(!b)return;const v=day(cur),id=b.dataset.b,val=Number(b.dataset.v);
   if(v.s[id]===val)delete v.s[id];else v.s[id]=val;saveDay(cur);render()});
 $("xs").addEventListener("change",e=>{const i=e.target.dataset.i;if(i==null)return;const v=day(cur);v.x[i].d=e.target.checked;saveDay(cur);render()});
@@ -335,7 +381,7 @@ $("eds").addEventListener("click",e=>{const i=e.target.dataset.rm;if(i==null)ret
 $("addb").onclick=()=>{blocks.push({id:"b"+Date.now(),t:"20:00",e:"20:30",n:"Hawl cusub",c:"sk"});saveBlocks();renderEd()};
 $("xcn").addEventListener("input",()=>{const v=$("xcn").value.trim().toLowerCase();$("xcwl").hidden=!v||Object.values(CATS).some(c=>!c[3]&&c[0].toLowerCase()===v)});
 let bEdit=null;
-const openB=b=>{bEdit=b?b.id:null;$("bn").value=b?b.n:"";$("bc").value=b?(CATS[b.c]||CATS.sk)[0]:"";$("bt").value=b?b.t:"";$("be").value=b?b.e:"";$("bdel").hidden=!b;$("bf").hidden=false;$("bf").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("bn").focus(),300)};
+const openB=b=>{bEdit=b?b.id:null;$("bn").value=b?b.n:"";$("bc").value=b?(CATS[b.c]||CATS.sk)[0]:"";$("bt").value=b?b.t:"";$("be").value=b?b.e:"";$("bdel").hidden=!b;$("bft").textContent=b?"Beddel hawsha":"Hawl cusub";$("bf").hidden=false;$("bf").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("bn").focus(),300)};
 $("bnew").onclick=()=>openB(null);
 $("bx").onclick=()=>{$("bf").hidden=true};
 $("bf").addEventListener("submit",e=>{e.preventDefault();const n=$("bn").value.trim(),t=$("bt").value,en=$("be").value;if(!n||!t||!en)return;
@@ -354,7 +400,6 @@ function local(){
     if(k==="kn-settings"){if(v.blocks)blocks=v.blocks;if(Array.isArray(v.cats)){custom=v.cats;buildCats()}}else if(k.startsWith("kn-day-"))days[k.slice(7)]=v}}catch(e){}
   render();renderEd();
 }
-local();
 $("exp").onclick=()=>{const data=JSON.stringify({app:"kaarka",v:1,blocks,cats:custom,days},null,1);
   const b=new Blob([data],{type:"application/json"}),a=document.createElement("a");
   a.href=URL.createObjectURL(b);a.download="kaarka-kayd-"+TODAY+".json";document.body.appendChild(a);a.click();
@@ -366,7 +411,32 @@ $("imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;
     render();renderEd();$("status").textContent="Kaydka waa la soo celiyay."}
   catch(err){$("status").textContent="Faylkan ma aha kayd Kaarka ah."}
   e.target.value=""};
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+const VIEWS=["maanta","diiwaan","horumar","lumay","dejin"];
+function go(t){if(!VIEWS.includes(t))t="maanta";for(const v of VIEWS)$("v-"+v).hidden=v!==t;document.querySelectorAll(".tabs a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.t===t));document.querySelectorAll(".tabs a[aria-current]").forEach(a=>a.setAttribute("aria-current","page"));if(location.hash.slice(1)!==t)history.replaceState(null,"","#"+t);window.scrollTo(0,0)}
+let a11y=null;
+document.querySelectorAll(".tabs a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();go(a.dataset.t)}));
+addEventListener("hashchange",()=>go(location.hash.slice(1)));
+go(location.hash.slice(1));
+render();renderEd();
+(async()=>{
+  try{
+    if(!window.claude||typeof window.claude.use!=="function"){local();return}
+    db=await window.claude.use("db");const user=await window.claude.use("user");
+    const uid=user?await user.id():null;
+    if(!db||!uid){local();return}
+    col=db.collection("data/users/"+uid);
+    const timer=setTimeout(()=>{$("status").textContent="Xogta lama gaari karo weli; waxa muuqda waa ay duug noqon kartaa."},10000);
+    col.onSnapshot(snap=>{
+      if(!snap.metadata.fromCache)clearTimeout(timer);
+      for(const d of snap.docs){const v=d.data();if(!v)continue;
+        if(d.id==="settings"){if(Array.isArray(v.blocks)&&v.blocks.length)blocks=JSON.parse(JSON.stringify(v.blocks));if(Array.isArray(v.cats)){custom=JSON.parse(JSON.stringify(v.cats));buildCats()}}
+        else if(d.id.startsWith("day-")&&!pend["day-"+d.id.slice(4)])days[d.id.slice(4)]=JSON.parse(JSON.stringify(v))}
+      $("status").textContent="Xogtaadu way keydsan tahay; adiga keliya ayaa arki kara.";render();
+      if(!document.querySelector("#eds :focus"))renderEd();
+    },e=>{clearTimeout(timer);col=null;local()});
+  }catch(e){local()}
+})();
+if("serviceWorker"in navigator&&location.protocol==="https:"&&!window.claude)navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
 </body>
