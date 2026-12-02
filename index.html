@@ -281,6 +281,16 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
       <button class="btn1">Samee qorshaha</button>
       <button type="button" class="del" id="pfx" style="font-size:15px;align-self:flex-start">Jooji</button>
     </form>
+    <div class="card" id="syc" hidden>
+      <h2 style="font-size:17px">☁ Isku-xir online (telefoon + kombiyuutar)</h2>
+      <p class="status" id="sys" style="margin:0"></p>
+      <div id="syoff" style="display:flex;flex-direction:column;gap:8px">
+        <p class="muted" style="margin:0">Geli GitHub token (gist kaliya). Isla token-ka geli qalab kasta: xogtu si toos ah ayay isugu xirmaysaa.</p>
+        <input id="syt" type="password" autocomplete="off" placeholder="ghp_… (token)" aria-label="GitHub token">
+        <button class="btn1" id="syb" type="button">Ku xir</button>
+      </div>
+      <div id="syon" hidden class="two"><button class="btn2" id="syn" type="button">↻ Hadda isku xir</button><button class="del" id="syx" type="button" style="font-size:14px">Ka goo</button></div>
+    </div>
     <details class="set"><summary>⚙ Dejinta: jadwalka, noocyada iyo kaydka</summary>
 
     <div class="card" style="gap:0">
@@ -370,7 +380,7 @@ const expd=new Set();let cur=TODAY,blocks=DEF.map(b=>({...b})),days={},db=null,c
 const pend={},chain={};let xsel=null,msel=null;
 
 function save(key,val){
-  if(!col){try{localStorage.setItem("kn-"+key,JSON.stringify(val))}catch(e){}return}
+  if(!col){try{if(val&&typeof val==="object")val.u=Date.now();if(key==="settings")SU=val.u;if(key==="projects")PU=val.u;localStorage.setItem("kn-"+key,JSON.stringify(val))}catch(e){}syncSoon();return}
   clearTimeout(pend[key]);
   pend[key]=setTimeout(()=>{delete pend[key];chain[key]=(chain[key]||Promise.resolve()).then(()=>col.doc(key).set(JSON.parse(JSON.stringify(val)))).then(()=>{$("status").textContent="Waa la keydiyay."}).catch(e=>{$("status").textContent=e&&e.code==="quota_exceeded"?"Kaydku waa buuxsamay.":"Lama keydin karin hadda; isku day mar kale."})},500);
 }
@@ -503,8 +513,8 @@ $("reset").onclick=()=>{blocks=DEF.map(b=>({...b}));saveBlocks();renderEd()};
 function local(){
   $("status").textContent="Xogtu waxay si toos ah ugu keydsan tahay taleefankan.";
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith("kn-"))continue;const v=JSON.parse(localStorage.getItem(k));
-    if(k==="kn-settings"){if(v.blocks)blocks=v.blocks;if(Array.isArray(v.cats)){custom=v.cats;buildCats()}}else if(k==="kn-projects"){projects=Array.isArray(v.list)?v.list:[]}else if(k.startsWith("kn-day-"))days[k.slice(7)]=v}}catch(e){}
-  render();renderEd();
+    if(k==="kn-settings"){SU=v.u||0;if(v.blocks)blocks=v.blocks;if(Array.isArray(v.cats)){custom=v.cats;buildCats()}}else if(k==="kn-projects"){PU=v.u||0;projects=Array.isArray(v.list)?v.list:[]}else if(k.startsWith("kn-day-"))days[k.slice(7)]=v}}catch(e){}
+  render();renderEd();$("syc").hidden=false;syncUI();if(SY.t)syncNow();
 }
 function buildReport(){const from=add(TODAY,-29);let rows="",sp=0,n=0,G=0,Lo=0;
   for(let i=0;i<30;i++){const d=add(TODAY,-i),sc=score(d);if(!sc)continue;n++;sp+=sc.p;G+=sc.got;Lo+=sc.lost;const dt=parse(d);
@@ -657,8 +667,39 @@ $("plist").addEventListener("submit",e=>{e.preventDefault();const f=e.target;
   if(f.dataset.pe){const p=projects.find(x=>x.id===f.dataset.pe);if(p){p.goal=+f.g.value||0;p.plan=+f.pm.value||0;p.inc=+f.pi.value||0;p.end=f.e.value||"";saveProj();render()}return}
   if(f.dataset.pl){const p=projects.find(x=>x.id===f.dataset.pl);if(!p)return;const t=f.t.value.trim(),v=+f.v.value||0,d=f.d.value||TODAY;if(!t)return;
     if(p.k==="lacag"){if(!v)return;const l={d,t,a:v};if(f.o.value)l.o=1;p.logs.push(l)}else{p.logs.push({d,t,m:v});if(p.k==="gym"&&v>0){p.att=p.att||{};if(!(d in p.att))p.att[d]=1}}saveProj();render()}});
+let SU=0,PU=0,SY={},syT=null,syBusy=false,syLast="";
+try{SY=JSON.parse(localStorage.getItem("kn_sync")||"{}")}catch(e){SY={}}
+const GH="https://api.github.com",SDESC="Kaarka Nolosha sync",SFILE="kaarka-data.json";
+const gh=(p,o={})=>fetch(GH+p,{...o,headers:{Authorization:"Bearer "+SY.t,Accept:"application/vnd.github+json","Content-Type":"application/json"},cache:"no-store"}).then(async r=>{if(!r.ok){const e=new Error("gh "+r.status);e.status=r.status;throw e}return r.json()});
+const snapS=()=>({app:"kaarka",v:3,settings:{blocks,cats:custom,u:SU},projects:{list:projects,u:PU},days});
+async function readRemote(){const g=await gh("/gists/"+SY.id);const f=g.files&&g.files[SFILE];if(!f)return null;let c=f.content;if(f.truncated)c=await fetch(f.raw_url,{cache:"no-store"}).then(r=>r.text());try{return JSON.parse(c)}catch(e){return null}}
+function mergeIn(r){if(!r)return true;let ch=false,localNewer=false;
+  for(const[d,v]of Object.entries(r.days||{})){const l=days[d];if(!l||(v.u||0)>(l.u||0)){days[d]=v;try{localStorage.setItem("kn-day-"+d,JSON.stringify(v))}catch(e){}ch=true}else if((l.u||0)>(v.u||0))localNewer=true}
+  for(const d of Object.keys(days))if(!(r.days||{})[d]&&days[d].u)localNewer=true;
+  const rs=r.settings||{},rp=r.projects||{};
+  if((rs.u||0)>SU){if(Array.isArray(rs.blocks))blocks=rs.blocks;if(Array.isArray(rs.cats)){custom=rs.cats;buildCats()}SU=rs.u;try{localStorage.setItem("kn-settings",JSON.stringify({blocks,cats:custom,u:SU}))}catch(e){}ch=true}else if(SU>(rs.u||0))localNewer=true;
+  if((rp.u||0)>PU){projects=Array.isArray(rp.list)?rp.list:[];PU=rp.u;try{localStorage.setItem("kn-projects",JSON.stringify({list:projects,u:PU}))}catch(e){}ch=true}else if(PU>(rp.u||0))localNewer=true;
+  if(ch){render();if(!document.querySelector("#eds :focus"))renderEd()}return localNewer}
+async function syncNow(){if(!SY.t||!SY.id||syBusy)return;syBusy=true;syncUI("Waa la isku xirayaa…");
+  try{const r=await readRemote();const push=mergeIn(r);if(push)await gh("/gists/"+SY.id,{method:"PATCH",body:JSON.stringify({files:{[SFILE]:{content:JSON.stringify(snapS())}}})});
+    const n=new Date();syLast=String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");syncUI()}
+  catch(e){syncUI(e.status===401?"Token-ku ma shaqaynayo. Mid cusub geli.":"Online lama gaari karo hadda. Xogtu taleefanka way ku kaydsan tahay; markaad internet hesho ayaa la isku xiri doonaa.")}
+  finally{syBusy=false}}
+function syncSoon(){if(!SY.t)return;clearTimeout(syT);syT=setTimeout(syncNow,2500)}
+function syncUI(msg){const on=!!(SY.t&&SY.id);$("syoff").hidden=on;$("syon").hidden=!on;
+  $("sys").textContent=msg||(on?("✓ Online waa ku xiran yahay"+(syLast?" · ugu dambeyn "+syLast:"")):"Ma xirna: xogtu qalabkan kaliya ayay ku jirtaa.")}
+async function syncConnect(){const t=$("syt").value.trim();if(!t){$("syt").focus();return}SY={t};syncUI("Waa la hubinayaa…");
+  try{await gh("/user");const L=await gh("/gists?per_page=100");let g=L.find(x=>x.description===SDESC&&x.files&&x.files[SFILE]);
+    if(!g)g=await gh("/gists",{method:"POST",body:JSON.stringify({description:SDESC,public:false,files:{[SFILE]:{content:JSON.stringify(snapS())}}})});
+    SY.id=g.id;localStorage.setItem("kn_sync",JSON.stringify(SY));$("syt").value="";syBusy=false;await syncNow()}
+  catch(e){SY={};syncUI(e.status===401?"Token-ku waa khalad. Hubi oo mar kale geli.":"Lama xiri karo hadda. Hubi internetka.")}}
+$("syb").onclick=syncConnect;
+$("syn").onclick=()=>syncNow();
+$("syx").onclick=()=>{SY={};try{localStorage.removeItem("kn_sync")}catch(e){}syncUI()};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncNow()});
+setInterval(()=>{if(document.visibilityState==="visible")syncNow()},60000);
 const VIEWS=["maanta","diiwaan","horumar","lumay","dejin"];
-function go(t){if(!VIEWS.includes(t))t="maanta";for(const v of VIEWS)$("v-"+v).hidden=v!==t;document.querySelectorAll(".tabs a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.t===t));document.querySelectorAll(".tabs a[aria-current]").forEach(a=>a.setAttribute("aria-current","page"));if(location.hash.slice(1)!==t)history.replaceState(null,"","#"+t);window.scrollTo(0,0)}
+function go(t){if(!VIEWS.includes(t))t="maanta";for(const v of VIEWS)$("v-"+v).hidden=v!==t;document.querySelectorAll(".tabs a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.t===t));document.querySelectorAll(".tabs a[aria-current]").forEach(a=>a.setAttribute("aria-current","page"));if(location.hash.slice(1)!==t)history.replaceState(null,"","#"+t);window.scrollTo(0,0);if(SY.t&&Date.now()-(window.__syAt||0)>8000){window.__syAt=Date.now();syncNow()}}
 let a11y=null;
 document.querySelectorAll(".tabs a").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();go(a.dataset.t)}));
 addEventListener("hashchange",()=>go(location.hash.slice(1)));
