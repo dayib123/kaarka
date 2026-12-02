@@ -153,6 +153,13 @@ details.set .card{margin-bottom:10px}
 span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{background:var(--lostbg);color:var(--lostink)}.gc.gf{opacity:.45}.gc.gt{outline:2px solid var(--g2);outline-offset:-2px}
 .fk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fk div{background:var(--soft);border-radius:14px;padding:10px 12px}.fk b{display:block;font-size:19px;font-weight:900;line-height:1.15;white-space:nowrap}.fk span{font-size:12px;color:var(--mute)}
 .fr{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.4}.fr li{background:var(--soft);border-radius:12px;padding:8px 12px;border-inline-start:4px solid var(--g2)}.fr li.ok{border-color:var(--ok)}.fr li.bad{border-color:var(--coral)}
+#rpt{font:13px/1.45 Archivo,system-ui,sans-serif;color:#0f1630;background:#fff;padding:0}
+#rpt h1{font-size:24px;margin:0 0 2px}#rpt h2{font-size:15px;margin:18px 0 6px;padding-bottom:4px;border-bottom:2px solid #1d3a8a}
+#rpt .rk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}#rpt .rk div{border:1px solid #e3e7f1;border-radius:10px;padding:8px}#rpt .rk b{display:block;font-size:18px}
+#rpt table{width:100%;border-collapse:collapse}#rpt th,#rpt td{text-align:left;padding:4px 6px;border-bottom:1px solid #e3e7f1;font-variant-numeric:tabular-nums}#rpt th{font-size:11px;color:#56607a}
+#rpt .bar{height:8px;background:#e8ecf5;border-radius:4px;overflow:hidden;min-width:60px}#rpt .bar i{display:block;height:100%;background:#1d3a8a}#rpt .bar i.l{background:#ff8a73}
+#rpt .ft{margin-top:16px;font-size:11px;color:#56607a}
+@media print{@page{margin:14mm}body *{visibility:hidden}#rpt,#rpt *{visibility:visible}#rpt{position:absolute;left:0;top:0;width:100%;display:block!important}.tabs{display:none}tr,.rk{break-inside:avoid}}
 @media(prefers-reduced-motion:reduce){.fill,.wb .bar{transition:none}}
 </style>
 </head>
@@ -285,7 +292,13 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
     <div class="card">
       <h2 style="font-size:17px">Kayd (Backup)</h2>
       <p class="muted" style="margin:0">Toddobaad kasta soo deji kayd, kuna keydi Files ama iCloud.</p>
-      <div class="two"><button class="btn1" id="exp">Soo deji kayd</button><label class="btn2">Soo celi kayd<input type="file" id="imp" accept="application/json,.json" hidden></label></div>
+      <div class="two"><button class="btn1" id="dlo" type="button" aria-expanded="false">Soo deji kayd ▾</button><label class="btn2">Soo celi kayd<input type="file" id="imp" accept="application/json,.json" hidden></label></div>
+      <div id="dlm" hidden style="display:flex;flex-direction:column;gap:8px;background:var(--soft);border-radius:14px;padding:10px">
+        <span class="muted">Dooro nooca:</span>
+        <button class="btn1" id="pdf" type="button" style="background:var(--sun);color:#0f1630">📄 PDF: warbixin 30 maalmood</button>
+        <button class="btn1" id="exp" type="button">💾 Kayd (JSON): dib loo celin karo</button>
+        <span class="muted">PDF-ku waa akhris iyo daabacaad. Kaydka JSON ayaa kaliya app-ka dib loogu celin karaa.</span>
+      </div>
       <p class="status" id="status">Xogta waa la soo raraya…</p>
     </div>
     </details>
@@ -293,6 +306,7 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
 </section>
 
 </div>
+<div id="rpt" hidden></div>
 <nav class="tabs" aria-label="Qaybaha app-ka"><div class="in">
   <a href="#maanta" data-t="maanta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Maanta</a>
   <a href="#diiwaan" data-t="diiwaan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Diiwaan</a>
@@ -465,6 +479,32 @@ function local(){
     if(k==="kn-settings"){if(v.blocks)blocks=v.blocks;if(Array.isArray(v.cats)){custom=v.cats;buildCats()}}else if(k==="kn-projects"){projects=Array.isArray(v.list)?v.list:[]}else if(k.startsWith("kn-day-"))days[k.slice(7)]=v}}catch(e){}
   render();renderEd();
 }
+function buildReport(){const from=add(TODAY,-29);let rows="",sp=0,n=0,G=0,Lo=0;
+  for(let i=0;i<30;i++){const d=add(TODAY,-i),sc=score(d);if(!sc)continue;n++;sp+=sc.p;G+=sc.got;Lo+=sc.lost;const dt=parse(d);
+    rows+=`<tr><td>${DAYS[dt.getDay()].slice(0,3)} ${fdate(d)}</td><td><b>${sc.p}%</b></td><td><div class="bar"><i style="width:${sc.p}%"></i></div></td><td>${hm(sc.got)}</td><td>${hm(sc.lost)}</td></tr>`}
+  const wst={};let bl=0;for(let i=0;i<30;i++){const d=add(TODAY,-i),v=days[d];if(!v)continue;
+    for(const b of blocks){const st=v.s[b.id];if(st!=null&&st<1){let lb=mins(b.t,b.e)*(1-st);for(const x of v.x||[]){if(!x.d||!isW(x.c)||!x.s||!x.e)continue;const o=Math.min(lb,ovl(x,b)*(1-st));if(o>0){wst[x.c]=(wst[x.c]||0)+o;lb-=o}}bl+=lb}}
+    for(const x of v.x||[]){if(!x.d||!isW(x.c))continue;const m=effM(x,v);if(m)wst[x.c]=(wst[x.c]||0)+m}}
+  const WL=Object.entries(wst).map(([k,m])=>[(CATS[k]||["Waqti lumay"])[0],m]);if(bl)WL.push(["Jadwal la seegay (✗ ½)",bl]);WL.sort((a,b)=>b[1]-a[1]);const mx=WL.length?WL[0][1]:1;
+  const gain={};for(let i=0;i<30;i++){const v=days[add(TODAY,-i)];if(!v)continue;for(const x of v.x||[]){if(!x.d||isW(x.c))continue;const m=effM(x,v);if(m)gain[x.c]=(gain[x.c]||0)+m}}
+  const GL=Object.entries(gain).map(([k,m])=>[(CATS[k]||["Kale"])[0],m]).sort((a,b)=>b[1]-a[1]);
+  let st=0;for(let i=0;i<365;i++){const s2=score(add(TODAY,-i));if(s2&&s2.p>=70)st++;else if(i===0&&!s2)continue;else break}
+  const PJ=projects.map(p=>{const S=pstat(p);return `<tr><td><b>${esc(p.n)}</b><br><span style="color:#56607a">${KL[p.k]||"Qorshe"}</span></td><td><b>${S.pct}%</b></td><td><div class="bar"><i style="width:${S.pct}%"></i></div></td><td>${subOf(p,S)}</td></tr>`}).join("");
+  const W=[];renderHor();const wins=$("hwins").innerHTML;
+  const notes=[];for(let i=0;i<30;i++){const d=add(TODAY,-i),v=days[d];if(v&&v.n&&v.n.trim())notes.push(`<tr><td style="white-space:nowrap">${fdate(d)}</td><td>${esc(v.n)}</td></tr>`)}
+  $("rpt").innerHTML=`<h1>Kaarka Nolosha: Warbixin</h1><div style="color:#56607a">Dayib · ${fdate(from)} ${parse(from).getFullYear()} – ${fdate(TODAY)} ${parse(TODAY).getFullYear()} (30 maalmood)</div>
+  <div class="rk"><div><b>${n?Math.round(sp/n)+"%":"–"}</b>Celcelis heer</div><div><b>${hm(G)}</b>Waqti la helay</div><div><b>${hm(Lo)}</b>Waqti lumay</div><div><b>${st}</b>Xariiq ≥70%</div></div>
+  <h2>Maalin kasta</h2>${rows?`<table><tr><th>Maalin</th><th>Heer</th><th></th><th>La helay</th><th>Lumay</th></tr>${rows}</table>`:"<p>Weli xog ma jirto.</p>"}
+  <h2>Waxa waqtiga ugu badan qaatay (faa'iido)</h2>${GL.length?`<table>${GL.map(([n2,m])=>`<tr><td>${esc(n2)}</td><td style="width:90px"><b>${hm(m)}</b></td></tr>`).join("")}</table>`:"<p>–</p>"}
+  <h2>Waqtiga lumay</h2>${WL.length?`<table>${WL.map(([n2,m])=>`<tr><td>${esc(n2)}</td><td style="width:40%"><div class="bar"><i class="l" style="width:${Math.round(m/mx*100)}%"></i></div></td><td style="width:90px"><b>${hm(m)}</b></td></tr>`).join("")}</table>`:"<p>Waqti lumay lama diiwaan gelin.</p>"}
+  <h2>Qorshayaasha</h2>${PJ?`<table>${PJ}</table>`:"<p>Weli qorshe ma jiro.</p>"}
+  <h2>Guulaha</h2><div>${wins}</div>
+  ${notes.length?`<h2>Maxaan bartay</h2><table>${notes.join("")}</table>`:""}
+  <div class="ft">La sameeyay ${fdate(TODAY)} ${parse(TODAY).getFullYear()} · Kaarka Nolosha</div>`;
+  $("rpt").querySelectorAll(".del").forEach(x=>x.remove())}
+$("dlo").onclick=()=>{const h=$("dlm").hidden;$("dlm").hidden=!h;$("dlo").setAttribute("aria-expanded",String(h))};
+$("pdf").onclick=()=>{buildReport();$("rpt").hidden=false;setTimeout(()=>{try{window.print()}catch(e){$("status").textContent="Daabacaadda lama furi karo halkan. Ka fur app-ka Safari ama Chrome."}},150)};
+window.addEventListener("afterprint",()=>{$("rpt").hidden=true});
 $("exp").onclick=()=>{const data=JSON.stringify({app:"kaarka",v:2,blocks,cats:custom,projects,days},null,1);
   const b=new Blob([data],{type:"application/json"}),a=document.createElement("a");
   a.href=URL.createObjectURL(b);a.download="kaarka-kayd-"+TODAY+".json";document.body.appendChild(a);a.click();
