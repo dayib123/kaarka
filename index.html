@@ -210,6 +210,8 @@ const mins=(a,b)=>{const f=x=>{const[h,m]=x.split(":").map(Number);return h*60+m
 const hm=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?h+"s "+r+"d":h+" s"):r+" d"};
 const TODAY=iso(new Date());
 const tm=x=>{const[h,m]=String(x).split(":").map(Number);return h*60+m};
+const ovl=(x,b)=>Math.max(0,Math.min(tm(x.e),tm(b.e))-Math.max(tm(x.s),tm(b.t)));
+const effM=(x,v)=>{if(!x.s||!x.e)return x.m;let c=0;for(const b of blocks)if(v.s[b.id]!=null)c+=ovl(x,b);return Math.max(0,x.m-c)};
 const inBlock=(x,b)=>x.s&&x.e&&tm(x.s)<tm(b.e)&&tm(x.e)>tm(b.t);
 let cur=TODAY,blocks=DEF.map(b=>({...b})),days={},db=null,col=null;
 const pend={},chain={};
@@ -225,7 +227,7 @@ const saveDay=d=>save("day-"+d,days[d]);
 function score(d){
   const v=days[d];if(!v)return null;let tot=0,got=0,lost=0,mk=0;
   for(const b of blocks){const s=v.s[b.id];if(s==null)continue;const m=mins(b.t,b.e);mk++;tot+=m;got+=m*s;lost+=m*(1-s)}
-  for(const x of v.x||[]){if(!x.d)continue;tot+=x.m;if(x.c==="ws")lost+=x.m;else got+=x.m;}
+  for(const x of v.x||[]){if(!x.d)continue;const m=effM(x,v);if(!m)continue;tot+=m;if(x.c==="ws")lost+=m;else got+=m;}
   return tot?{p:Math.round(got/tot*100),got,lost,mk}:null;
 }
 function cls(p){return p<50?"low":p<70?"mid":""}
@@ -263,7 +265,7 @@ function stats(){
   for(let i=0;i<30;i++){const d=add(cur,-i),s=score(d);if(s){sum+=s.p;n++;lost+=s.lost}
     const v=days[d];if(!v)continue;
     for(const b of blocks){const st=v.s[b.id];if(st==null)continue;const m=mins(b.t,b.e);(cat[b.c]??=[0,0]);cat[b.c][0]+=m*st;cat[b.c][1]+=m}
-    for(const x of v.x||[]){if(!x.d||x.c==="ws")continue;(cat[x.c]??=[0,0]);cat[x.c][0]+=x.m;cat[x.c][1]+=x.m}}
+    for(const x of v.x||[]){if(!x.d||x.c==="ws")continue;const m=effM(x,v);if(!m)continue;(cat[x.c]??=[0,0]);cat[x.c][0]+=m;cat[x.c][1]+=m}}
   $("avg").textContent=n?Math.round(sum/n)+"%":"–";$("lost30").textContent=hm(lost);
   let st=0;for(let i=0;i<365;i++){const s=score(add(cur,-i));if(s&&s.p>=70)st++;else if(i===0&&!s&&cur===TODAY)continue;else break}
   $("streak").textContent=st;
