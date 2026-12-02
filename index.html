@@ -401,7 +401,8 @@ function stats(){
   $("cats").innerHTML=ks.map(k=>{const p=Math.round(cat[k][0]/cat[k][1]*100);return `<div class="hb"><div class="top"><span><i class="dot" style="background:${CATS[k][1]}"></i>${esc(CATS[k][0])}</span><b>${p}%</b></div><div class="track"><div class="fill ${cls(p)}" style="width:${p}%"></div></div></div>`}).join("")||`<p class="muted" style="margin:0">Weli xog ma jirto.</p>`;
   const wst={};let bl=0;
   for(let i=0;i<30;i++){const d=add(cur,-i),v=days[d];if(!v)continue;
-    for(const b of blocks){const st=v.s[b.id];if(st!=null&&st<1)bl+=mins(b.t,b.e)*(1-st)}
+    for(const b of blocks){const st=v.s[b.id];if(st!=null&&st<1){let lb=mins(b.t,b.e)*(1-st);
+      for(const x of v.x||[]){if(!x.d||!isW(x.c)||!x.s||!x.e)continue;const o=Math.min(lb,ovl(x,b)*(1-st));if(o>0){wst[x.c]=(wst[x.c]||0)+o;lb-=o}}bl+=lb}}
     for(const x of v.x||[]){if(!x.d||!isW(x.c))continue;const m=effM(x,v);if(m)wst[x.c]=(wst[x.c]||0)+m}}
   const WL=Object.entries(wst).map(([k,m])=>[(CATS[k]||["Waqti lumay","#d9412a"])[0],(CATS[k]||["","#d9412a"])[1],m]);if(bl)WL.push(["Jadwal la seegay (✗ ½)","#9e9e9e",bl]);WL.sort((a,b)=>b[2]-a[2]);
   const mx=WL.length?WL[0][2]:1;
