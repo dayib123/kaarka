@@ -175,6 +175,26 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
 .bdg{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.bdg span{font-size:11px;font-weight:800;border-radius:999px;padding:2px 8px;line-height:1.5}
 .bdg .bg{background:var(--okbg);color:var(--ok)}.bdg .bl{background:var(--lostbg);color:var(--lostink)}.bdg .bc{background:var(--soft);color:var(--ink);font-weight:600;border:1px solid var(--line)}.bdg .bc .dot{width:7px;height:7px;margin-inline-end:4px}
 #xsum,#mlsum{display:none!important}
+.toast{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:30;max-width:536px;margin:0 auto;background:#0f1630;color:#fff;border-radius:18px;padding:12px 8px 12px 16px;display:flex;gap:8px;align-items:center;box-shadow:0 10px 30px rgba(15,22,48,.35)}
+.toast b{font-size:15px}
+.hab{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.hab:first-child{border-top:0}
+.hck{width:48px;height:48px;border-radius:16px;border:0;background:var(--soft);color:var(--mute);font-size:20px;font-weight:900;cursor:pointer}
+.hck.on{background:var(--okbg);color:var(--ok)}
+.hd7{display:flex;gap:4px;margin-top:5px}.hd7 i{width:12px;height:12px;border-radius:4px;background:var(--line)}.hd7 i.on{background:var(--ok)}.hd7 i.t{outline:2px solid var(--g2);outline-offset:1px}
+.fire{font-weight:900;white-space:nowrap;display:flex;align-items:center;gap:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{min-height:40px;padding:0 12px;border-radius:12px;border:0;background:var(--soft);color:var(--g2);font-weight:800;cursor:pointer;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--g);color:#fff}
+.tclock{font-size:56px;font-weight:900;font-variant-numeric:tabular-nums;text-align:center;line-height:1;letter-spacing:-.02em}
+.focus-on{background:var(--g);color:#fff}.focus-on .muted,.focus-on .status{color:#c9d4f3}.focus-on .track{background:rgba(255,255,255,.18)}.focus-on .fill{background:var(--sun)}
+.focus-on.brk{background:var(--ok)}
+.focus-on .btn1{background:var(--sun);color:#0f1630}.focus-on .btn2{border-color:#fff;color:#fff}
+.av{width:46px;height:46px;flex:none;border-radius:50%;border:0;padding:0;background:var(--g);color:#fff;font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;background-size:cover;background-position:center}
+.av.big{width:84px;height:84px;font-size:32px;cursor:default}
+.lng{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.lng button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font-weight:800;cursor:pointer}.lng button[aria-pressed=true]{border-color:var(--g);background:var(--g);color:#fff}
+[dir=rtl] .tabs a,[dir=rtl] body{font-family:Archivo,"Geeza Pro","Noto Naskh Arabic",system-ui,sans-serif}
+[dir=rtl] .ab{transform:scaleX(-1)}
+.due{border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700}.due.ok{background:var(--okbg);color:var(--ok)}.due.bad{background:var(--lostbg);color:var(--lostink)}.due.mid{background:var(--midbg);color:var(--midink)}
 @media(prefers-reduced-motion:reduce){.fill,.wb .bar{transition:none}}
 </style>
 </head>
@@ -184,7 +204,7 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
 <section class="view" id="v-maanta">
   <header class="hd">
     <div class="hrow">
-      <div><span class="sub" id="dlabel"></span><h1 id="hello">Salaan</h1></div>
+      <div style="display:flex;gap:10px;align-items:center"><button type="button" class="av" id="avb" aria-label="Profile-kaaga"><span id="avi">?</span></button><div><span class="sub" id="dlabel"></span><h1 id="hello">Salaan</h1><span class="sub" id="motto" hidden></span></div></div>
       <div class="arrows"><button class="ab" id="prev" aria-label="Maalintii hore">‹</button><button class="ab" id="next" aria-label="Maalinta xigta">›</button></div>
     </div>
     <button class="today" id="today" hidden>← Ku noqo maanta</button>
@@ -202,6 +222,14 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
     <div class="c"><b id="lose">0m</b><span>Waqti lumay</span></div>
   </div>
   <div class="body">
+    <div class="card" id="hbc" style="gap:0">
+      <div class="shead" style="padding-bottom:6px"><h2>🔥 Caadooyinka</h2><span class="muted" id="hbn"></span></div>
+      <div id="hbl"></div>
+      <div class="chips" id="hbs" style="padding-top:8px"></div>
+      <form id="hbf" style="display:flex;gap:8px;padding-top:10px"><input id="hbi" placeholder="Caado cusub: tusaale Akhris 10 bog" required aria-label="Caado cusub"><button class="btn1" style="flex:none;min-height:44px">+</button></form>
+      <button type="button" class="del" id="hbm" style="font-size:13px;align-self:flex-start;min-height:36px">✎ Maamul caadooyinka</button>
+    </div>
+    <div class="card" id="mdc" hidden style="gap:6px"><div class="shead"><h2>💳 Deynta bishan</h2><span class="muted">Qorshe tab</span></div><div id="mdebt" style="display:flex;flex-direction:column;gap:6px"></div></div>
     <div class="shead"><h2>Jadwalka</h2><span class="muted"><span id="mark">0/0</span> la calaamadeeyay · xariiq <span id="streak2">0</span></span></div><span class="muted" id="span" hidden></span>
     <p class="muted" style="margin:0">Calaamadaynta iyo qorista waxaa laga sameeyaa tab-ka <b>Diiwaan</b>.</p>
     <div id="rows" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -213,6 +241,20 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
 <section class="view" id="v-diiwaan" hidden>
   <header class="hd"><span class="sub" id="dlabel2"></span><h1>Diiwaanka</h1></header>
   <div class="body">
+    <div class="card" id="fc">
+      <div class="shead"><h2>⏱ Focus timer</h2><span class="muted" id="fcn"></span></div>
+      <div id="fset" style="display:flex;flex-direction:column;gap:8px">
+        <input id="ft" placeholder="Maxaad ka shaqaynaysaa? tusaale: Excel course" aria-label="Hawsha focus-ka">
+        <input id="fcat" list="catlist" placeholder="Nooca (ikhtiyaari): Xirfad cusub, Shaqo..." autocomplete="off" aria-label="Nooca">
+        <div class="chips" id="fpw"><span class="muted" style="align-self:center">Focus:</span><button type="button" data-fw="25">25m</button><button type="button" data-fw="50">50m</button><button type="button" data-fw="90">90m</button></div>
+        <div class="chips" id="fpb"><span class="muted" style="align-self:center">Nasasho:</span><button type="button" data-fb="5">5m</button><button type="button" data-fb="10">10m</button><button type="button" data-fb="15">15m</button></div>
+      </div>
+      <p class="muted" id="fnow" style="margin:0;text-align:center;font-weight:700" hidden></p>
+      <div class="tclock" id="fclk" role="timer" aria-live="off">25:00</div>
+      <div class="track"><div class="fill" id="ffill" style="width:0%"></div></div>
+      <p class="status" id="fst" style="text-align:center"></p>
+      <div id="fbtn" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
     <div class="card" style="gap:0">
       <div class="shead" style="padding-bottom:6px"><h2>Calaamadee jadwalka</h2><span class="muted">✓ ½ ✗</span></div>
       <div id="prows"></div>
@@ -239,6 +281,17 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
 <section class="view" id="v-horumar" hidden>
   <header class="hd"><span class="sub">Horumarka 30-kii maalmood</span><h1 id="havg">Celcelis: –</h1></header>
   <div class="body">
+    <div class="card" id="gc">
+      <div class="shead"><h2 style="font-size:17px">🎯 Hadafyada toddobaadkan</h2><span class="muted" id="gwk"></span></div>
+      <div class="shead"><span class="muted" id="gpct"></span></div>
+      <div class="track"><div class="fill" id="gfill" style="width:0%"></div></div>
+      <div id="gl"></div>
+      <div id="gcarry"></div>
+      <form id="gf" style="display:flex;gap:8px"><input id="gi" placeholder="Hadaf cusub toddobaadkan" required aria-label="Hadaf cusub"><button class="btn1" style="flex:none;min-height:44px">+</button></form>
+      <div id="gsum"></div>
+      <label class="lb" for="grt"><b id="grh" style="color:var(--ink);font-size:15px">Dib-u-eegista toddobaadka (Jimce)</b><textarea id="grt" placeholder="Maxaa si fiican u dhacay? Maxaa i hor istaagay? Toddobaadka xiga maxaan beddelayaa?"></textarea></label>
+      <details><summary class="muted" style="cursor:pointer;min-height:36px;display:flex;align-items:center">Toddobaadyadii hore</summary><div id="gpast"></div></details>
+    </div>
     <div class="kp">
       <div><b id="avg">–</b><span>celcelis heer</span></div>
       <div><b id="streak">0</b><span>xariiq ≥70%</span></div>
@@ -247,6 +300,7 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
     <div class="card"><h2 style="font-size:17px">7-dii maalmood ee u dambeeyay</h2><div class="week" id="week"></div></div>
     <div class="card"><h2 style="font-size:17px">Heerka qayb kasta</h2><div id="cats" style="display:flex;flex-direction:column;gap:10px"></div><p class="muted" id="catnote" style="margin:0"></p></div>
     <div class="card" id="hpc" style="gap:0"><div class="shead" style="padding-bottom:6px"><h2 style="font-size:17px">Qorshayaasha</h2><span class="muted">30-kii maalmood</span></div><div id="hproj"></div></div>
+    <div class="card" id="hbc30"><h2 style="font-size:17px">🔥 Caadooyinka (30 maalmood)</h2><div id="hb30" style="display:flex;flex-direction:column;gap:10px"></div></div>
     <div class="card" style="gap:6px"><h2 style="font-size:17px">Guulaha 🏆</h2><div id="hwins"></div></div>
   </div>
 </section>
@@ -267,9 +321,9 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
     <button class="btnd" id="pnew" type="button">+ Qorshe cusub</button>
     <form id="pf" hidden class="card">
       <h2>Qorshe cusub</h2>
-      <div class="tpl"><span class="muted" style="align-self:center">Tusaale:</span><button type="button" data-tpl="pm">Skill (xirfad)</button><button type="button" data-tpl="lacag">Lacag kayd</button><button type="button" data-tpl="gym">Gym 30 maalmood</button></div>
+      <div class="tpl"><span class="muted" style="align-self:center">Tusaale:</span><button type="button" data-tpl="pm">Skill (xirfad)</button><button type="button" data-tpl="lacag">Lacag kayd</button><button type="button" data-tpl="gym">Gym 30 maalmood</button><button type="button" data-tpl="deyn">💳 Deyn bixin</button></div>
       <input id="pn" placeholder="Magaca qorshaha" required aria-label="Magaca qorshaha">
-      <select id="pk" aria-label="Nooca qorshaha"><option value="xirfad">Xirfad (skill)</option><option value="lacag">Lacag kayd</option><option value="gym">Gym (maalmo)</option><option value="kale">Kale</option></select>
+      <select id="pk" aria-label="Nooca qorshaha"><option value="xirfad">Xirfad (skill)</option><option value="lacag">Lacag kayd</option><option value="gym">Gym (maalmo)</option><option value="deyn">Deyn bixin (bil kasta)</option><option value="kale">Kale</option></select>
       <div class="two"><label class="lb" for="ps1">Bilow<input id="ps1" type="date"></label><label class="lb" id="pel" for="pe1">Dhammaad<input id="pe1" type="date"></label></div>
       <label class="lb" id="pstl" for="pst">Tallaabooyinka (mid sadar kasta)<textarea id="pst" placeholder="Tallaabo 1&#10;Tallaabo 2&#10;Tallaabo 3"></textarea></label>
       <label class="lb" id="pdl" for="pdn" hidden>Inta maalmood<input id="pdn" type="number" min="1" max="366" value="30" inputmode="numeric"></label>
@@ -277,10 +331,27 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
         <div class="two"><label class="lb" for="pg">Hadafka ($)<input id="pg" type="number" min="1" step="1" inputmode="decimal" placeholder="tusaale 1000"></label><label class="lb" for="pb">Hadda kuu taal ($)<input id="pb" type="number" min="0" step="1" inputmode="decimal" placeholder="0"></label></div>
         <div class="two"><label class="lb" for="pm">Bil kasta dhig ($)<input id="pm" type="number" min="0" step="1" inputmode="decimal" placeholder="tusaale 100"></label><label class="lb" for="pi">Dakhliga bishii ($)<input id="pi" type="number" min="0" step="1" inputmode="decimal" placeholder="ikhtiyaari"></label></div>
       </div>
+      <div id="pdg" hidden style="display:flex;flex-direction:column;gap:10px">
+        <input id="pdw" placeholder="Yaa lagu leeyahay? (ikhtiyaari): tusaale Bangiga, Cali" aria-label="Yaa lagu leeyahay">
+        <div class="two"><label class="lb" for="pdt">Wadarta deynta ($)<input id="pdt" type="number" min="1" step="0.01" inputmode="decimal" placeholder="tusaale 2400"></label><label class="lb" for="pdp">Horay u bixiyay ($)<input id="pdp" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label></div>
+        <div class="two"><label class="lb" for="pdm">Bil kasta bixi ($)<input id="pdm" type="number" min="1" step="0.01" inputmode="decimal" placeholder="tusaale 200"></label><label class="lb" for="pdd">Maalinta bisha (1–31)<input id="pdd" type="number" min="1" max="31" step="1" inputmode="numeric" placeholder="tusaale 25"></label></div>
+      </div>
       <p class="muted" id="pfm" role="alert" style="margin:0;color:var(--lostink);font-weight:700"></p>
       <button class="btn1">Samee qorshaha</button>
       <button type="button" class="del" id="pfx" style="font-size:15px;align-self:flex-start">Jooji</button>
     </form>
+    <div class="card" id="rmc">
+      <h2 style="font-size:17px">🔔 Xusuusin</h2>
+      <label class="chk"><input type="checkbox" id="rmon"> Xusuusi hawl kasta oo jadwalka ah</label>
+      <label class="lb" for="rmb">Goorma<select id="rmb"><option value="0">Marka ay bilaabato</option><option value="5">5 daqiiqo ka hor</option><option value="10">10 daqiiqo ka hor</option><option value="15">15 daqiiqo ka hor</option></select></label>
+      <div class="two" style="align-items:end"><label class="chk"><input type="checkbox" id="rmh"> Caadooyinka aan la samayn</label><label class="lb" for="rmht">Saacadda<input id="rmht" type="time"></label></div>
+      <label class="chk"><input type="checkbox" id="rmw"> Jimcaha 20:00: dib-u-eegista toddobaadka</label>
+      <label class="chk"><input type="checkbox" id="rmd"> Deynta: 3 maalmood ka hor iyo maalinta bixinta</label>
+      <p class="status" id="rms"></p>
+      <button class="btn1" id="rmcal" type="button" style="background:var(--sun);color:#0f1630">📅 Ku dar Calendar-ka iPhone</button>
+      <p class="muted" style="margin:0">Calendar-ku wuu ku xusuusinayaa xitaa marka app-ku xiran yahay. Xusuusinta app-ka gudihiisa waxay shaqeysaa marka app-ku furan yahay.</p>
+      <button class="btn2" id="rmt" type="button">Tijaabi xusuusin</button>
+    </div>
     <div class="card" id="syc" hidden>
       <h2 style="font-size:17px">☁ Isku-xir online (telefoon + kombiyuutar)</h2>
       <p class="status" id="sys" style="margin:0"></p>
@@ -333,8 +404,28 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
 
 </div>
 <div id="rpt" hidden></div>
+<div id="prf" hidden style="position:fixed;inset:0;z-index:25;background:rgba(15,22,48,.55);display:flex;align-items:flex-end;justify-content:center">
+  <form id="prff" class="card" style="max-width:560px;width:100%;max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;gap:12px;padding:20px 16px calc(20px + env(safe-area-inset-bottom))">
+    <div class="shead"><h2 style="font-size:22px">👤 Profile</h2><button type="button" class="del" id="prx" aria-label="Xir">×</button></div>
+    <div style="display:flex;gap:14px;align-items:center">
+      <div class="av big" id="pav"><span id="pavi">?</span></div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-start"><label class="btn2" style="min-height:40px;font-size:14px">📷 Sawir dooro<input type="file" id="pph" accept="image/*" hidden></label><button type="button" class="del" id="pphx" style="font-size:13px;min-height:32px">Ka saar sawirka</button></div>
+    </div>
+    <label class="lb" for="prn">Magacaaga<input id="prn" required autocomplete="name" placeholder="Magacaaga"></label>
+    <label class="lb" for="prr">Shaqada / doorka<input id="prr" placeholder="tusaale: Fixed Network Supervisor"></label>
+    <label class="lb" for="prc">Magaalada<input id="prc" placeholder="tusaale: Muqdisho"></label>
+    <label class="lb" for="prm">Ujeeddadayda (motto)<input id="prm" placeholder="tusaale: Maalin kasta 1% ka fiicnaan"></label>
+    <span class="muted">Luqadda</span>
+    <div class="lng" role="group" aria-label="Luqadda"><button type="button" data-lang="en">English</button><button type="button" data-lang="so">Soomaali</button><button type="button" data-lang="ar">العربية</button></div>
+    <h3 style="margin:4px 0 0;font-size:15px">Taariikhdaada</h3>
+    <div class="fk" id="pst2"></div>
+    <button class="btn1">Keydi profile-ka</button>
+  </form>
+</div>
+<div id="toast" class="toast" hidden role="status"><div style="flex:1"><b id="tt"></b><div id="tb" style="font-size:14px;color:#c9d4f3"></div></div><button class="del" id="tx" style="color:#fff" aria-label="Xir">×</button></div>
 <div id="wel" hidden style="position:fixed;inset:0;z-index:20;background:rgba(15,22,48,.55);display:flex;align-items:center;justify-content:center;padding:16px">
   <form id="welf" class="card" style="max-width:420px;width:100%;background:var(--bg);gap:12px">
+    <div class="lng" role="group" aria-label="Luqadda"><button type="button" data-lang="en">English</button><button type="button" data-lang="so">Soomaali</button><button type="button" data-lang="ar">العربية</button></div>
     <h2 style="font-size:22px">Ku soo dhawoow Kaarka Nolosha 👋</h2>
     <p class="muted" style="margin:0">Xogtaadu waxay ku jirtaa qalabkaaga kaliya. Qof kale ma arko.</p>
     <label class="lb" for="wn">Magacaaga<input id="wn" required autocomplete="given-name" placeholder="Magacaaga"></label>
@@ -353,6 +444,30 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
 </div></nav>
 <script>
 {
+/* ===== Luqadda (i18n): Soomaali = asal; English & Carabi = turjumaad ===== */
+const LANG=(()=>{try{const l=localStorage.getItem("kn_lang");return l==="en"||l==="ar"?l:"so"}catch(e){return"so"}})();
+const LI=LANG==="en"?0:LANG==="ar"?1:-1;
+const I18N=/*I18N_DATA*/{"x":{"Maanta":["Today","اليوم"],"Diiwaan":["Log","السجل"],"Horumar":["Progress","التقدم"],"Lumay":["Lost","الضائع"],"Qorshe":["Plans","الخطط"],"Qaybaha app-ka":["App sections","أقسام التطبيق"],"Kaarka Nolosha":["Life Card","بطاقة الحياة"],"Salaan":["Hi","مرحباً"],"Maalintii hore":["Previous day","اليوم السابق"],"Maalinta xigta":["Next day","اليوم التالي"],"← Ku noqo maanta":["← Back to today","→ العودة إلى اليوم"],"Heerka maanta":["Today's score","نتيجة اليوم"],"Maanta wali lama calaamadin":["Nothing marked yet today","لم يُسجَّل شيء اليوم بعد"],"Maalintan lama calaamadin":["This day wasn't marked","لم يُسجَّل هذا اليوم"],"Maalin heer sare ah":["Top-level day","يوم ممتاز"],"Maalin wanaagsan":["Good day","يوم جيد"],"Maalin dhexdhexaad ah":["Average day","يوم متوسط"],"Waqti badan ayaa lumay":["A lot of time was lost","ضاع وقت كثير"],"Calaamadee hawl kasta:":["Mark each task:","قيّم كل مهمة:"],"la qabtay,":["done,","تم،"],"qayb,":["partly,","جزئياً،"],"lumay.":["lost.","ضاع."],"hawl ayaa hadhay. Habeenkii ku dhammee.":["tasks left. Finish them tonight.","مهام متبقية. أكملها الليلة."],"Dhammaan hawlaha waa la calaamadeeyay.":["All tasks are marked.","تم تقييم كل المهام."],"Shaqo wanaagsan!":["Great work!","عمل رائع!"],"Faa'iido":["Gained","مكسب"],"· lumay":["· lost","· ضائع"],". Jadwal ma jiro: ku dar ⚙ Dejinta (tab Qorshe).":[". No schedule: add one in ⚙ Settings (Plans tab).",". لا يوجد جدول: أضفه من ⚙ الإعدادات (تبويب الخطط)."],"Jadwal ma jiro. Ku dar hawlo ⚙ Dejinta (tab Qorshe), ama Diiwaanka wax ku geli.":["No schedule. Add tasks in ⚙ Settings (Plans tab), or add entries in the Log.","لا يوجد جدول. أضف مهام من ⚙ الإعدادات (تبويب الخطط)، أو سجّل في السجل."],"Waqti la helay":["Time gained","وقت مكتسب"],"Waqti lumay":["Time lost","وقت ضائع"],"Jadwalka":["Schedule","الجدول"],"la calaamadeeyay · xariiq":["marked · streak","مُقيَّم · سلسلة"],"Calaamadaynta iyo qorista waxaa laga sameeyaa tab-ka":["Marking and logging are done in the tab","التقييم والتسجيل يتمان من تبويب"],"Wixii aad gelisay":["What you logged","ما سجّلته"],"Qorshayaasha":["Plans","الخطط"],"horumarka":["progress","التقدم"],"La qabtay":["Done","تم"],"Qayb":["Partly","جزئياً"],"Weli lama calaamadin":["Not marked yet","لم يُقيَّم بعد"],"weli lama calaamadin":["not marked yet","لم يُقيَّم بعد"],"Maanta:":["Today:","اليوم:"],"Maalintan:":["This day:","هذا اليوم:"],"Maanta wax lama gelin":["Nothing logged today","لا تسجيلات اليوم"],"Maalintan wax lama gelin":["Nothing logged this day","لا تسجيلات هذا اليوم"],"lama qabsan":["not done","لم يُنجز"],"🔥 Caadooyinka":["🔥 Habits","🔥 العادات"],"Tusaale:":["Example:","مثال:"],"Caado cusub":["New habit","عادة جديدة"],"✎ Maamul caadooyinka":["✎ Manage habits","✎ إدارة العادات"],"✓ Dhammee maamulka":["✓ Done managing","✓ إنهاء الإدارة"],"Weli caado ma jirto. Dooro mid hoose ama qor mid cusub.":["No habits yet. Pick one below or type a new one.","لا عادات بعد. اختر واحدة أدناه أو اكتب عادة جديدة."],"Caadooyin":["Habits","العادات"],"Tirtir?":["Delete?","حذف؟"],"💳 Deynta bishan":["💳 This month's debt","💳 دين هذا الشهر"],"Qorshe tab":["Plans tab","تبويب الخطط"],"Hubi: bixiyay?":["Confirm: paid?","تأكيد: دُفع؟"],"Diiwaanka":["Log","السجل"],"⏱ Focus timer":["⏱ Focus timer","⏱ مؤقت التركيز"],"Hawsha focus-ka":["Focus task","مهمة التركيز"],"Maxaad ka shaqaynaysaa? tusaale: Excel course":["What are you working on? e.g. Excel course","على ماذا تعمل؟ مثلاً دورة Excel"],"Nooca (ikhtiyaari): Xirfad cusub, Shaqo...":["Category (optional): New skill, Work...","الفئة (اختياري): مهارة جديدة، عمل..."],"Focus:":["Focus:","تركيز:"],"Nasasho:":["Break:","استراحة:"],"Nooca":["Category","الفئة"],"Marka uu dhammaado, si toos ah ayuu Diiwaanka ugu qormaa.":["When it ends, it's logged automatically.","عند انتهائه يُسجَّل تلقائياً."],"⏸ Hakii":["⏸ Pause","⏸ إيقاف مؤقت"],"▶ Sii wad":["▶ Resume","▶ متابعة"],"■ Jooji & keydi":["■ Stop & save","■ إيقاف وحفظ"],"■ Jooji":["■ Stop","■ إيقاف"],"⏸ Waa la hakiyay":["⏸ Paused","⏸ متوقف مؤقتاً"],"Diiradda saar. Taleefanka dhig.":["Stay focused. Put the phone down.","ركّز. ضع الهاتف جانباً."],"Kac, biyo cab, indhaha naso.":["Stand up, drink water, rest your eyes.","قم، اشرب ماء، أرِح عينيك."],"☕ Nasasho":["☕ Break","☕ استراحة"],"▶ Focus kale":["▶ Another focus","▶ تركيز آخر"],"Xir":["Close","إغلاق"],"🎯 Focus":["🎯 Focus","🎯 تركيز"],"Focus":["Focus","التركيز"],"Focus session":["Focus session","جلسة تركيز"],"⏱ Focus waa dhammaaday ✓":["⏱ Focus finished ✓","⏱ انتهى التركيز ✓"],"☕ Nasashadu waa dhammaatay":["☕ Break is over","☕ انتهت الاستراحة"],"Ku noqo shaqada: bilow focus kale.":["Back to work: start another focus.","عُد إلى العمل: ابدأ تركيزاً آخر."],"Calaamadee jadwalka":["Mark the schedule","قيّم الجدول"],"Waa la qabtay":["Done","تم"],"Qayb ahaan":["Partly","جزئياً"],"Waa lumay":["Lost","ضاع"],"Geli wixii aad qabatay":["Log what you did","سجّل ما أنجزته"],"Maxaad qabatay":["What did you do","ماذا أنجزت"],"Maxaad qabatay? tusaale: Excel Pivot Tables baray":["What did you do? e.g. Learned Excel Pivot Tables","ماذا أنجزت؟ مثلاً تعلمت جداول Excel المحورية"],"Nooca: qor wax kasta (tusaale TikTok, Excel, Quraan)":["Category: type anything (e.g. TikTok, Excel, Quran)","الفئة: اكتب أي شيء (مثلاً TikTok، Excel، قرآن)"],"Nooca hawsha":["Task category","فئة المهمة"],"Nooc cusub: waa waqti lumay (calaamadee haddii uu lumay yahay)":["New category: it's lost time (tick if it wastes time)","فئة جديدة: وقت ضائع (حدّد إذا كانت تضيّع الوقت)"],"Bilow":["Start","البداية"],"Dhammaad":["End","النهاية"],"+ Ku dar":["+ Add","+ إضافة"],"Muddo:":["Duration:","المدة:"],"Weli wax lama gelin maanta.":["Nothing logged yet today.","لا تسجيلات اليوم بعد."],"Maxaan bartay maanta?":["What did I learn today?","ماذا تعلمت اليوم؟"],"Hal cashar, hal guul, hal shay aan berri hagaajinayo...":["One lesson, one win, one thing to improve tomorrow...","درس واحد، إنجاز واحد، شيء أحسّنه غداً..."],"Tirtir":["Delete","حذف"],"🎯 Hadafyada toddobaadkan":["🎯 This week's goals","🎯 أهداف هذا الأسبوع"],"Hadaf cusub toddobaadkan":["New goal this week","هدف جديد هذا الأسبوع"],"Hadaf cusub":["New goal","هدف جديد"],"Celcelis heer":["Average score","متوسط النتيجة"],"celcelis heer":["average score","متوسط النتيجة"],"Maxaa si fiican u dhacay? Maxaa i hor istaagay? Toddobaadka xiga maxaan beddelayaa?":["What went well? What held me back? What will I change next week?","ما الذي سار جيداً؟ ما الذي أعاقني؟ ماذا سأغيّر الأسبوع القادم؟"],"Toddobaadyadii hore":["Previous weeks","الأسابيع السابقة"],"Weli ma jiraan.":["None yet.","لا يوجد بعد."],"🎯 Dhammaan hadafyadii toddobaadka!":["🎯 All of this week's goals done!","🎯 تم إنجاز كل أهداف الأسبوع!"],"🎯 Dhammaan hadafyadii toddobaadka":["🎯 All weekly goals done","🎯 أُنجزت كل أهداف الأسبوع"],"Hambalyo. Jimcaha qor dib-u-eegista.":["Congrats. Write your review on Friday.","مبروك. اكتب مراجعتك يوم الجمعة."],"Celcelis: –":["Average: –","المتوسط: –"],"Heerka qayb kasta":["Score by category","النتيجة حسب الفئة"],"Marka aad maalmo calaamadeyso, halkan ayaa ka muuqan doona qaybta aad ka lumineyso waqtiga.":["Once you mark some days, the category where you lose time will show here.","بعد تقييم بعض الأيام، ستظهر هنا الفئة التي تضيع فيها الوقت."],"Weli xog ma jirto.":["No data yet.","لا بيانات بعد."],"Weli xog ma jirto":["No data yet","لا بيانات بعد"],"Guulaha 🏆":["Wins 🏆","الإنجازات 🏆"],"Guulaha":["Wins","الإنجازات"],"Marka aad tallaabo dhammayso, lacag kaydiso ama Gym tagto, guulahaaga halkan ayay ka muuqan doonaan.":["When you finish a step, save money or go to the gym, your wins will show here.","عندما تُنهي خطوة أو تدّخر مالاً أو تذهب للنادي، ستظهر إنجازاتك هنا."],"Weli qorshe ma jiro. Ka samee tab-ka":["No plans yet. Create one in the tab","لا خطط بعد. أنشئ خطة من تبويب"],"Weli qorshe ma jiro. Taabo":["No plans yet. Tap","لا خطط بعد. اضغط"],", ama ka bilow tusaale.":[", or start from an example.","، أو ابدأ من مثال."],"Weli qorshe ma jiro.":["No plans yet.","لا خطط بعد."],"Waxa waqtiga kaa cuna":["What eats your time","ما يستهلك وقتك"],"Waqtiga lumay":["Lost time","الوقت الضائع"],"KAN UGU HORREEYA EE AAD XAKAMAYSO":["THE FIRST ONE TO CONTROL","أول ما يجب ضبطه"],"Diiwaanka ku geli waxyaabaha waqtiga kaa lumiya, ama jadwalka ku calaamadee ✗.":["Log the things that waste your time, or mark schedule tasks ✗.","سجّل ما يضيّع وقتك، أو قيّم مهام الجدول بـ ✗."],"Diiwaanka ku geli waxyaabaha waqtiga kaa lumiya (nooca \"Waqti lumay\"), halkan ayay ka muuqan doonaan.":["Log what wastes your time (category \"Time lost\") and it will show here.","سجّل ما يضيّع وقتك (فئة \"وقت ضائع\") وسيظهر هنا."],"Jadwal la seegay (✗ ½)":["Missed schedule (✗ ½)","جدول فائت (✗ ½)"],"Mashaariicda waqtiga dheer":["Long-term projects","مشاريع طويلة المدى"],"+ Qorshe cusub":["+ New plan","+ خطة جديدة"],"Qorshe cusub":["New plan","خطة جديدة"],"Skill (xirfad)":["Skill","مهارة"],"Lacag kayd":["Savings","ادخار"],"💳 Deyn bixin":["💳 Debt payoff","💳 سداد دين"],"Magaca qorshaha":["Plan name","اسم الخطة"],"Nooca qorshaha":["Plan type","نوع الخطة"],"Xirfad (skill)":["Skill","مهارة"],"Gym (maalmo)":["Gym (days)","نادي (أيام)"],"Deyn bixin (bil kasta)":["Debt payoff (monthly)","سداد دين (شهرياً)"],"Kale":["Other","أخرى"],"Tallaabooyinka (mid sadar kasta)":["Steps (one per line)","الخطوات (واحدة في كل سطر)"],"Inta maalmood":["Number of days","عدد الأيام"],"Hadafka ($)":["Goal ($)","الهدف ($)"],"Hadda kuu taal ($)":["Saved so far ($)","المدّخر حالياً ($)"],"Bil kasta dhig ($)":["Save monthly ($)","ادخار شهري ($)"],"Dakhliga bishii ($)":["Monthly income ($)","الدخل الشهري ($)"],"Yaa lagu leeyahay? (ikhtiyaari): tusaale Bangiga, Cali":["Who do you owe? (optional): e.g. the bank, Ali","لمن الدين؟ (اختياري): مثلاً البنك، علي"],"Yaa lagu leeyahay":["Who you owe","الدائن"],"Yaa lagu leeyahay?":["Who do you owe?","لمن الدين؟"],"Wadarta deynta ($)":["Total debt ($)","إجمالي الدين ($)"],"Horay u bixiyay ($)":["Already paid ($)","المدفوع سابقاً ($)"],"Bil kasta bixi ($)":["Pay monthly ($)","القسط الشهري ($)"],"Samee qorshaha":["Create plan","إنشاء الخطة"],"Jooji":["Cancel","إلغاء"],"Qorshe magacan leh horay ayuu u jiraa. Magac kale dooro.":["A plan with this name already exists. Pick another name.","توجد خطة بهذا الاسم. اختر اسماً آخر."],"Geli wadarta deynta iyo inta bil kasta la bixinayo.":["Enter the total debt and the monthly payment.","أدخل إجمالي الدين والقسط الشهري."],"Magaca deynta: tusaale Deynta gaariga, Deynta Cali...":["Debt name: e.g. Car loan, Debt to Ali...","اسم الدين: مثلاً قرض السيارة، دين علي..."],"Magaca xirfadda: tusaale Excel, English, Project Management...":["Skill name: e.g. Excel, English, Project Management...","اسم المهارة: مثلاً Excel، الإنجليزية، إدارة المشاريع..."],"Magaca: tusaale Gurmad, Gaari, Guri, Hajj...":["Name: e.g. Emergency fund, Car, House, Hajj...","الاسم: مثلاً صندوق طوارئ، سيارة، منزل، حج..."],"Xirfad":["Skill","مهارة"],"Gym":["Gym","النادي"],"Deyn bixin":["Debt payoff","سداد دين"],"· Xirfad":["· Skill","· مهارة"],"· Gym":["· Gym","· النادي"],"· Lacag kayd":["· Savings","· ادخار"],"· Deyn bixin":["· Debt payoff","· سداد دين"],"· Kale":["· Other","· أخرى"],"· waqtigii waa dhammaaday":["· time is up","· انتهى الوقت"],"Diiwaanka qorshaha":["Plan log","سجل الخطة"],"Weli wax lama gelin.":["Nothing logged yet.","لا تسجيلات بعد."],"Tirtir qorshahan":["Delete this plan","حذف هذه الخطة"],"Hubi: taabo mar kale si aad u tirtirto":["Confirm: tap again to delete","تأكيد: اضغط مرة أخرى للحذف"],"Tallaabooyinka":["Steps","الخطوات"],"Weli tallaabo ma jirto.":["No steps yet.","لا خطوات بعد."],"Tallaabo cusub":["New step","خطوة جديدة"],"Geli horumarka":["Log progress","سجّل التقدم"],"Daqiiqado":["Minutes","دقائق"],"Taariikhda":["Date","التاريخ"],"+ Geli":["+ Add","+ إضافة"],"Waxa aad qabatay":["What you did","ما أنجزته"],"Haraaga kaydka":["Savings balance","رصيد الادخار"],"Bishan":["This month","هذا الشهر"],"Loo baahan yahay bishii":["Needed per month","المطلوب شهرياً"],"Wixii laga bixiyay":["Withdrawn","المسحوب"],"Xeerarka lacagta":["Money rules","قواعد المال"],"Hadafka waa la gaaray. Hambalyo! ✓":["Goal reached. Congrats! ✓","تم بلوغ الهدف. مبروك! ✓"],"Haddii aad bil kasta dhigto":["If you save","إذا ادّخرت"],", hadafka waxaad gaaraysaa":[" every month, you'll reach the goal in","شهرياً، ستبلغ الهدف في"],"Si aad waqtiga u gaarto, bishii waxaad u baahan tahay":["To hit the deadline you need","لتلحق الموعد تحتاج شهرياً"],"Bishan waxaa kuu hadhay":["This month you still need","تبقّى عليك هذا الشهر"],"si aad qorshaha bisha u buuxiso.":["to complete the monthly plan.","لإكمال خطة الشهر."],"Qorshaha bishan waa la buuxiyay ✓":["This month's plan is complete ✓","اكتملت خطة هذا الشهر ✓"],"· rabitaanka":["· wants","· الرغبات"],"· kayd":["· savings","· الادخار"],"Wixii laga bixiyay:":["Withdrawn:","المسحوب:"],". Kaydka ha ka bixin wax aan degdeg ahayn.":[". Don't withdraw savings for non-emergencies.",". لا تسحب من الادخار إلا للطوارئ."],"Mushaharka marka uu soo dhaco, marka hore kaydka dhig, kadibna kharashka.":["When your salary arrives, save first, then spend.","عند وصول الراتب، ادّخر أولاً ثم أنفق."],"Bil kasta ($)":["Monthly ($)","شهرياً ($)"],"Dhammaad ($)":["End ($)","النهاية ($)"],"Keydi isbeddelka":["Save changes","حفظ التغييرات"],"Geli lacag":["Add money","أضف مبلغاً"],"+ Dhigasho":["+ Deposit","+ إيداع"],"− Ka bixid":["− Withdraw","− سحب"],"Lacagta":["Amount","المبلغ"],"Lacagta ($)":["Amount ($)","المبلغ ($)"],"Sababta: mushahar, gunno, xaalad degdeg ah...":["Reason: salary, bonus, emergency...","السبب: راتب، مكافأة، طارئ..."],"Sababta":["Reason","السبب"],"Haraaga":["Balance","الرصيد"],"hadaf la'aan":["no goal","بلا هدف"],"Maalmo la tagay":["Days attended","أيام الحضور"],"Maalmo la seegay":["Days missed","أيام الغياب"],"Joogteyn":["Consistency","الانتظام"],"Xariiq (isku xigta)":["Streak (in a row)","السلسلة (متتالية)"],"✓ Waan tagay":["✓ I went","✓ ذهبت"],"✗ Ma tagin":["✗ Didn't go","✗ لم أذهب"],"Taabo maalin: ✓ tagay → ✗ seegay → bannaan. Gym-ka aad ku calaamadiso Diiwaanka halkan ayuu si toos ah uga muuqanayaa.":["Tap a day: ✓ went → ✗ missed → empty. Gym marked in the Log shows here automatically.","اضغط يوماً: ✓ حضرت ← ✗ غبت ← فارغ. النادي المُقيَّم في السجل يظهر هنا تلقائياً."],"Qoraal tababar (ikhtiyaari)":["Workout note (optional)","ملاحظة التمرين (اختياري)"],"Tababarka":["Workout","التمرين"],"Tagay":["Went","حضر"],"· Seegay":["· Missed","· غاب"],"✓ waa la tagay":["✓ went","✓ حضر"],"✗ lama tagin":["✗ didn't go","✗ لم يحضر"],"🏆 Qorshaha waa la dhammeeyay":["🏆 Plan completed","🏆 اكتملت الخطة"],"Deynta hadhay":["Debt left","الدين المتبقي"],"La bixiyay":["Paid","المدفوع"],"Lagu leeyahay:":["Owed to:","الدائن:"],"✎ Beddel deynta":["✎ Edit debt","✎ تعديل الدين"],"Wadarta ($)":["Total ($)","الإجمالي ($)"],"Maalinta bisha":["Day of month","يوم الشهر"],"Geli bixin":["Log a payment","سجّل دفعة"],"Bixinta bisha":["Monthly payment","القسط الشهري"],"Qoraal":["Note","ملاحظة"],"✓ Waan bixiyay":["✓ I paid","✓ دفعت"],"🏆 Deyntan waa la bixiyay dhammaan!":["🏆 This debt is fully paid!","🏆 تم سداد هذا الدين بالكامل!"],"✓ Bixinta waa la diiwaangeliyay":["✓ Payment recorded","✓ تم تسجيل الدفعة"],"🏆 Deynta waa la dhammeeyay":["🏆 Debt paid off","🏆 تم سداد الدين"],"🔔 Xusuusin":["🔔 Reminders","🔔 التذكيرات"],"Xusuusi hawl kasta oo jadwalka ah":["Remind me of every scheduled task","ذكّرني بكل مهمة في الجدول"],"Goorma":["When","متى"],"Marka ay bilaabato":["When it starts","عند البداية"],"Caadooyinka aan la samayn":["Habits not done","عادات غير منجزة"],"Saacadda":["Time","الوقت"],"📅 Ku dar Calendar-ka iPhone":["📅 Add to iPhone Calendar","📅 أضف إلى تقويم iPhone"],"Calendar-ku wuu ku xusuusinayaa xitaa marka app-ku xiran yahay. Xusuusinta app-ka gudihiisa waxay shaqeysaa marka app-ku furan yahay.":["The Calendar reminds you even when the app is closed. In-app reminders work while the app is open.","التقويم يذكّرك حتى عندما يكون التطبيق مغلقاً. تذكيرات التطبيق تعمل أثناء فتحه."],"Tijaabi xusuusin":["Test reminder","تجربة التذكير"],"Xusuusintu waa dansan tahay.":["Reminders are off.","التذكيرات متوقفة."],"✓ Xusuusintu way shaqaynaysaa (app-ka iyo ogeysiisyada).":["✓ Reminders are on (in-app and notifications).","✓ التذكيرات تعمل (داخل التطبيق والإشعارات)."],"Ogeysiisyada waa la diiday: iPhone Settings → Kaarka → Notifications ka fur. Xusuusinta app-ka gudihiisa way shaqaynaysaa.":["Notifications are blocked: enable them in iPhone Settings → Kaarka → Notifications. In-app reminders still work.","الإشعارات مرفوضة: فعّلها من إعدادات iPhone ← Kaarka ← الإشعارات. تذكيرات التطبيق تعمل."],"Taabo 'Tijaabi xusuusin' si aad ogeysiisyada u oggolaato.":["Tap 'Test reminder' to allow notifications.","اضغط 'تجربة التذكير' للسماح بالإشعارات."],"🔔 Kaarka: tijaabo":["🔔 Kaarka: test","🔔 Kaarka: تجربة"],"Xusuusintu way shaqaynaysaa ✓":["Reminders are working ✓","التذكيرات تعمل ✓"],"🎯 Dib-u-eegista toddobaadka":["🎯 Weekly review","🎯 المراجعة الأسبوعية"],"Jimce waa: eeg hadafyadaada (tab Horumar) oo qor dib-u-eegista.":["It's Friday: check your goals (Progress tab) and write your review.","إنها الجمعة: راجع أهدافك (تبويب التقدم) واكتب مراجعتك."],"🔥 Caadooyinka: calaamadee Kaarka":["🔥 Habits: mark them in Kaarka","🔥 العادات: سجّلها في Kaarka"],"🎯 Dib-u-eegista toddobaadka (Kaarka)":["🎯 Weekly review (Kaarka)","🎯 المراجعة الأسبوعية (Kaarka)"],"Kaarka xusuusin":["Kaarka reminders","تذكيرات Kaarka"],"📅 Calendar":["📅 Calendar","📅 التقويم"],"Fur faylka kaarka-xusuusin.ics, kadib taabo 'Add All'.":["Open the file kaarka-xusuusin.ics, then tap 'Add All'.","افتح الملف kaarka-xusuusin.ics ثم اضغط 'Add All'."],"☁ Isku-xir online (telefoon + kombiyuutar)":["☁ Sync online (phone + computer)","☁ مزامنة عبر الإنترنت (هاتف + كمبيوتر)"],"Geli GitHub token (gist kaliya). Isla token-ka geli qalab kasta: xogtu si toos ah ayay isugu xirmaysaa.":["Enter a GitHub token (gist only). Use the same token on each device: data syncs automatically.","أدخل رمز GitHub (gist فقط). استخدم الرمز نفسه على كل جهاز: تتزامن البيانات تلقائياً."],"GitHub token":["GitHub token","رمز GitHub"],"Ku xir":["Connect","اتصال"],"↻ Hadda isku xir":["↻ Sync now","↻ مزامنة الآن"],"Ka goo":["Disconnect","قطع الاتصال"],"Ma xirna: xogtu qalabkan kaliya ayay ku jirtaa.":["Not connected: data is only on this device.","غير متصل: البيانات على هذا الجهاز فقط."],"✓ Online waa ku xiran yahay":["✓ Connected online","✓ متصل عبر الإنترنت"],"Waa la isku xirayaa…":["Syncing…","جارٍ المزامنة…"],"Token-ku ma shaqaynayo. Mid cusub geli.":["The token isn't working. Enter a new one.","الرمز لا يعمل. أدخل رمزاً جديداً."],"Online lama gaari karo hadda. Xogtu taleefanka way ku kaydsan tahay; markaad internet hesho ayaa la isku xiri doonaa.":["Can't reach online right now. Data is saved on the phone; it will sync when you're back online.","تعذّر الاتصال الآن. البيانات محفوظة على الهاتف وستتزامن عند عودة الإنترنت."],"Waa la hubinayaa…":["Checking…","جارٍ التحقق…"],"Token-ku waa khalad. Hubi oo mar kale geli.":["Wrong token. Check it and try again.","الرمز خاطئ. تحقق وأعد المحاولة."],"Lama xiri karo hadda. Hubi internetka.":["Can't connect now. Check your internet.","تعذّر الاتصال الآن. تحقق من الإنترنت."],"⚙ Dejinta: jadwalka, noocyada iyo kaydka":["⚙ Settings: schedule, categories and backup","⚙ الإعدادات: الجدول والفئات والنسخ الاحتياطي"],"Jadwalka maalinta":["Daily schedule","الجدول اليومي"],"+ Ku dar hawl jadwal ah":["+ Add a scheduled task","+ أضف مهمة للجدول"],"Hawl cusub":["New task","مهمة جديدة"],"Beddel hawsha":["Edit task","تعديل المهمة"],"Magaca hawsha: qor wax kasta":["Task name: type anything","اسم المهمة: اكتب أي شيء"],"Magaca hawsha":["Task name","اسم المهمة"],"Nooca (qor ama dooro)":["Category (type or pick)","الفئة (اكتب أو اختر)"],"Keydi":["Save","حفظ"],"Tirtir hawshan":["Delete this task","حذف هذه المهمة"],"+ Hawl jadwal":["+ Scheduled task","+ مهمة جدول"],"Dib u celi asalka":["Reset to default","استعادة الافتراضي"],"Magaca":["Name","الاسم"],"Qaybta":["Category","الفئة"],"Noocyada aad samaysay":["Your categories","فئاتك"],"Weli nooc cusub lama darin.":["No custom categories yet.","لا فئات مخصّصة بعد."],"Nooc cusub, tusaale: Netflix":["New category, e.g. Netflix","فئة جديدة، مثلاً Netflix"],"Nooc cusub":["New category","فئة جديدة"],"Ku dar":["Add","إضافة"],"Waa waqti lumay":["It's lost time","وقت ضائع"],"waqti lumay ⇄":["lost time ⇄","وقت ضائع ⇄"],"faa'iido ⇄":["gain ⇄","مكسب ⇄"],"waqti lumay":["lost time","وقت ضائع"],"faa'iido":["gain","مكسب"],"Kayd (Backup)":["Backup","النسخ الاحتياطي"],"Toddobaad kasta soo deji kayd, kuna keydi Files ama iCloud.":["Download a backup every week and save it in Files or iCloud.","نزّل نسخة احتياطية كل أسبوع واحفظها في الملفات أو iCloud."],"Soo deji kayd ▾":["Download backup ▾","تنزيل نسخة ▾"],"Soo celi kayd":["Restore backup","استعادة نسخة"],"Dooro nooca:":["Choose format:","اختر الصيغة:"],"💾 Kayd (JSON): dib loo celin karo":["💾 Backup (JSON): restorable","💾 نسخة (JSON): قابلة للاستعادة"],"PDF-ku waa akhris iyo daabacaad. Kaydka JSON ayaa kaliya app-ka dib loogu celin karaa.":["The PDF is for reading and printing. Only the JSON backup can be restored into the app.","ملف PDF للقراءة والطباعة. نسخة JSON فقط يمكن استعادتها في التطبيق."],"Xogta waa la soo raraya…":["Loading data…","جارٍ تحميل البيانات…"],"Xogtu waxay si toos ah ugu keydsan tahay taleefankan.":["Data is saved automatically on this phone.","تُحفظ البيانات تلقائياً على هذا الهاتف."],"Waa la keydiyay.":["Saved.","تم الحفظ."],"Kaydku waa buuxsamay.":["Storage is full.","التخزين ممتلئ."],"Lama keydin karin hadda; isku day mar kale.":["Couldn't save now; try again.","تعذّر الحفظ الآن؛ حاول مجدداً."],"Kaydka waa la soo dejiyay.":["Backup downloaded.","تم تنزيل النسخة."],"Kaydka waa la soo celiyay.":["Backup restored.","تمت استعادة النسخة."],"Faylkan ma aha kayd Kaarka ah.":["This file isn't a Kaarka backup.","هذا الملف ليس نسخة Kaarka."],"Daabacaadda lama furi karo halkan. Ka fur app-ka Safari ama Chrome.":["Printing can't open here. Open the app in Safari or Chrome.","لا يمكن فتح الطباعة هنا. افتح التطبيق في Safari أو Chrome."],"Xogta lama gaari karo weli; waxa muuqda waa ay duug noqon kartaa.":["Data can't be reached yet; what you see may be outdated.","تعذّر الوصول للبيانات بعد؛ قد يكون المعروض قديماً."],"Xogtaadu way keydsan tahay; adiga keliya ayaa arki kara.":["Your data is saved; only you can see it.","بياناتك محفوظة؛ أنت فقط تراها."],"Ku soo dhawoow Kaarka Nolosha 👋":["Welcome to Life Card 👋","مرحباً بك في بطاقة الحياة 👋"],"Xogtaadu waxay ku jirtaa qalabkaaga kaliya. Qof kale ma arko.":["Your data stays on your device only. No one else sees it.","بياناتك على جهازك فقط. لا يراها أحد غيرك."],"Magacaaga":["Your name","اسمك"],"Jadwalka maalinta:":["Daily schedule:","الجدول اليومي:"],"Ka bilow jadwal tusaale ah (waad beddeli kartaa)":["Start with a sample schedule (you can change it)","ابدأ بجدول نموذجي (يمكنك تغييره)"],"Jadwal bannaan: anigu ayaa samaynaya":["Empty schedule: I'll build it","جدول فارغ: سأنشئه بنفسي"],"Luqadda":["Language","اللغة"],"Profile-kaaga":["Your profile","ملفك الشخصي"],"👤 Profile":["👤 Profile","👤 الملف الشخصي"],"📷 Sawir dooro":["📷 Choose photo","📷 اختر صورة"],"Ka saar sawirka":["Remove photo","إزالة الصورة"],"Shaqada / doorka":["Job / role","الوظيفة / الدور"],"tusaale: Fixed Network Supervisor":["e.g. Fixed Network Supervisor","مثلاً مشرف الشبكة الثابتة"],"Magaalada":["City","المدينة"],"tusaale: Muqdisho":["e.g. Mogadishu","مثلاً مقديشو"],"Ujeeddadayda (motto)":["My motto","شعاري"],"Taariikhdaada":["Your history","سجلّك"],"Keydi profile-ka":["Save profile","حفظ الملف الشخصي"],"Maalmo la diiwaangeliyay":["Days tracked","أيام مسجّلة"],"Caado: xariiqda ugu dheer":["Habit: longest streak","عادة: أطول سلسلة"],"Deyn la bixiyay":["Debt paid","الدين المسدَّد"],"Xubin tan iyo":["Member since","عضو منذ"],"✓ Profile-ka waa la keydiyay":["✓ Profile saved","✓ تم حفظ الملف الشخصي"],"Kaarka Nolosha: Warbixin":["Life Card: Report","بطاقة الحياة: تقرير"],"Maalin kasta":["Each day","كل يوم"],"Maalin":["Day","اليوم"],"Heer":["Score","النتيجة"],"La helay":["Gained","مكتسب"],"Waxa waqtiga ugu badan qaatay (faa'iido)":["What took the most time (gain)","ما استغرق أكثر وقت (مكسب)"],"Waqti lumay lama diiwaan gelin.":["No lost time logged.","لم يُسجَّل وقت ضائع."],"Maxaan bartay":["What I learned","ما تعلمته"],"Xirfad cusub":["New skill","مهارة جديدة"],"Ruuxi":["Spiritual","روحاني"],"Caafimaad & Gym":["Health & Gym","الصحة والنادي"],"Qoys & nasasho":["Family & rest","العائلة والراحة"],"Shaqo":["Work","العمل"],"Lacag":["Money","المال"],"Taleefan / Social media":["Phone / Social media","الهاتف / التواصل الاجتماعي"],"Sheeko & fadhi":["Chatting & sitting around","الدردشة والجلوس"],"Hurdo dheeraad":["Oversleeping","نوم زائد"],"Waqti lumay (kale)":["Time lost (other)","وقت ضائع (آخر)"],"Is diyaarin, u ambabax shaqada":["Get ready, head to work","الاستعداد والذهاب إلى العمل"],"Qado iyo salaadda Duhur":["Lunch and Dhuhr prayer","الغداء وصلاة الظهر"],"Salaadda Casar iyo nasasho":["Asr prayer and rest","صلاة العصر والراحة"],"Dib-u-eegis shaqo: maxaa la qabtay, maxaa haray":["Work review: what got done, what's left","مراجعة العمل: ما أُنجز وما تبقّى"],"Guriga, cashada, nasasho":["Home, dinner, rest","المنزل، العشاء، الراحة"],"Salaadda Maqrib, waqti qoys":["Maghrib prayer, family time","صلاة المغرب، وقت العائلة"],"Axa":["Sun","أحد"],"Isn":["Mon","اثنين"],"Tal":["Tue","ثلاثاء"],"Arb":["Wed","أربعاء"],"Kha":["Thu","خميس"],"Jim":["Fri","جمعة"],"Sab":["Sat","سبت"],"ikhtiyaari":["optional","اختياري"],"Kayd":["Savings","ادخار"],"Ka saar":["Remove","إزالة"]},"t":{"Caado cusub: tusaale Akhris {} bog":["New habit: e.g. Read {0} pages","عادة جديدة: مثلاً قراءة {0} صفحات"],"🔥 Caadooyinka ({} maalmood)":["🔥 Habits ({0} days)","🔥 العادات ({0} يوماً)"],"Xariiqda hadda 🔥 {} · ugu dheer {}":["Current streak 🔥 {0} · longest {1}","السلسلة الحالية 🔥 {0} · الأطول {1}"],"{}/{} maanta":["{0}/{1} today","{0}/{1} اليوم"],"{}/{} maalintan":["{0}/{1} this day","{0}/{1} هذا اليوم"],"🔥 {} maalmood oo isku xiga!":["🔥 {0} days in a row!","🔥 {0} أيام متتالية!"],"🔥 {} maalmood oo isku xiga":["🔥 {0} days in a row","🔥 {0} أيام متتالية"],"▶ Bilow focus {} daqiiqo":["▶ Start {0}-minute focus","▶ ابدأ تركيز {0} دقيقة"],"☕ Nasasho {}":["☕ Break {0}","☕ استراحة {0}"],"Shaqo wanaagsan! ✓ {} ayaa Diiwaanka lagu daray.":["Great work! ✓ {0} added to the Log.","عمل رائع! ✓ أُضيف {0} إلى السجل."],"Maanta: {} session · {}":["Today: {0} sessions · {1}","اليوم: {0} جلسات · {1}"],"{} daqiiqo ayaa Diiwaanka lagu daray. Hadda nasasho {} daqiiqo.":["{0} minutes added to the Log. Now take a {1}-minute break.","أُضيفت {0} دقيقة إلى السجل. خذ الآن استراحة {1} دقائق."],"Muddo: {}. Ma sax baa? Hubi AM / PM.":["Duration: {0}. Is that right? Check AM / PM.","المدة: {0}. هل هذا صحيح؟ تحقق من ص / م."],"Wadar: {}":["Total: {0}","المجموع: {0}"],"−{} lumay dhexdiisa":["−{0} lost inside it","−{0} ضائع ضمنه"],"Dooro {} hadaf oo cad toddobaadkan.":["Pick {0} clear goals this week.","اختر {0} أهداف واضحة هذا الأسبوع."],"{}/{} la gaaray · {}":["{0}/{1} achieved · {2}","{0}/{1} تحقق · {2}"],"↪ Soo qaado {} hadaf oo toddobaadkii hore aan la gaarin":["↪ Bring over {0} unfinished goals from last week","↪ انقل {0} أهداف غير منجزة من الأسبوع الماضي"],"Dib-u-eegista toddobaadka ({})":["Weekly review ({0})","المراجعة الأسبوعية ({0})"],"📝 Maanta waa {}: dib-u-eeg toddobaadka":["📝 Today is {0}: review your week","📝 اليوم {0}: راجع أسبوعك"],"📝 Berri waa {}: diyaari dib-u-eegista":["📝 Tomorrow is {0}: prepare your review","📝 غداً {0}: حضّر مراجعتك"],"{} hadaf":["{0} goals","{0} أهداف"],"Toddobaadka {}":["Week of {0}","أسبوع {0}"],"Celcelis: {}":["Average: {0}","المتوسط: {0}"],"Horumarka {}-kii maalmood":["Progress, last {0} days","التقدم خلال {0} يوماً"],"xariiq ≥{}":["streak ≥{0}","سلسلة ≥{0}"],"Xariiq ≥{}":["Streak ≥{0}","سلسلة ≥{0}"],"{}-dii maalmood ee u dambeeyay":["Last {0} days","آخر {0} أيام"],"Qaybta ugu daciifsan: {}. Toddobaadkan halkaas xoogga saar.":["Weakest category: {0}. Focus there this week.","أضعف فئة: {0}. ركّز عليها هذا الأسبوع."],"Dhammaan qaybaha waa ka sarreeyaan {}. Sii wad.":["All categories are above {0}. Keep going.","كل الفئات فوق {0}. استمر."],"{}-kii maalmood":["last {0} days","آخر {0} يوماً"],"Waxa waqtiga kaa cuna ({} maalmood)":["What eats your time ({0} days)","ما يستهلك وقتك ({0} يوماً)"],"Wadarta waqtiga lumay {}-kii maalmood ee u dambeeyay.":["Total time lost in the last {0} days.","مجموع الوقت الضائع في آخر {0} يوماً."],"≈{} maalintii":["≈{0} per day","≈{0} يومياً"],"≈{} maalintii. Hadafka: toddobaadkan ka yaree badh.":["≈{0} per day. Goal: cut it in half this week.","≈{0} يومياً. الهدف: خفّضه للنصف هذا الأسبوع."],"Gym {} maalmood":["Gym {0} days","نادي {0} يوماً"],"Tallaabo {}":["Step {0}","خطوة {0}"],"Tallaabo {}: ...":["Step {0}: ...","خطوة {0}: ..."],"tusaale {}":["e.g. {0}","مثلاً {0}"],"Maalinta bisha ({}–{})":["Day of month ({0}–{1})","يوم الشهر ({0}–{1})"],"· {} maalmood ayaa hadhay":["· {0} days left","· بقي {0} يوماً"],"Maanta: {} gelin":["Today: {0} entries","اليوم: {0} إدخالات"],"{} gelin":["{0} entries","{0} إدخالات"],"Maxaad qabatay? (tusaale: Course {}, Module {})":["What did you do? (e.g. Course {0}, Module {1})","ماذا أنجزت؟ (مثلاً دورة {0}، وحدة {1})"],"{}/{} tallaabo · {} shaqo":["{0}/{1} steps · {2} work","{0}/{1} خطوات · {2} عمل"],"tallaabo · {} maalmood:":["steps · {0} days:","خطوات · {0} يوماً:"],"shaqo ({} gelin)":["work ({0} entries)","عمل ({0} إدخالات)"],"({} bilood).":["({0} months).","({0} أشهر)."],": {} ka badan qorshahaaga.":[" per month: {0} more than your plan.","، أي {0} أكثر من خطتك."],"Si aad hadafka u gaarto {}, bishii dhig":["To reach the goal by {0}, save monthly","لبلوغ الهدف بحلول {0}، ادّخر شهرياً"],"Xeerka {}/{}/{}":["The {0}/{1}/{2} rule","قاعدة {0}/{1}/{2}"],"(dakhli {}): baahiyaha":["(income {0}): needs","(الدخل {0}): الاحتياجات"],"Waxaad kaydinaysaa {} dakhligaaga: waa ka sarreeyaa {} ✓":["You're saving {0} of your income: above {1} ✓","أنت تدّخر {0} من دخلك: أعلى من {1} ✓"],"Waxaad kaydinaysaa {} kaliya. Isku day {} bishii ({}).":["You're saving only {0}. Try {1} per month ({2}).","أنت تدّخر {0} فقط. حاول {1} شهرياً ({2})."],"/ {} · {} maalmood:":["/ {0} · {1} days:","/ {0} · {1} يوماً:"],"{} / {} · hadhay {}":["{0} / {1} · {2} left","{0} / {1} · متبقٍ {2}"],"/ {} · hadhay":["/ {0} · left","/ {0} · متبقٍ"],"· Bishan {} · Hadhay {}":["· This month {0} · Left {1}","· هذا الشهر {0} · متبقٍ {1}"],"{}-ka maalmood":["The {0} days","الـ {0} يوماً"],"Maxaad samaysay? tusaale: Chest + {} daqiiqo cardio":["What did you do? e.g. Chest + {0} min cardio","ماذا فعلت؟ مثلاً صدر + {0} دقيقة كارديو"],"· Seegay {} · Joogteyn":["· Missed {0} · Consistency","· غاب {0} · الانتظام"],"· Xariiq {}":["· Streak {0}","· سلسلة {0}"],"· Tagay {} · Seegay {} · Hadhay {}":["· Went {0} · Missed {1} · Left {2}","· حضر {0} · غاب {1} · متبقٍ {2}"],"Gym: {} maalmood":["Gym: {0} days","النادي: {0} يوماً"],"💪 {} maalmood Gym":["💪 {0} gym days","💪 {0} أيام نادي"],"🏆 {} maalmood Gym":["🏆 {0} gym days","🏆 {0} أيام نادي"],"🔥 {} maalmood oo isku xiga ":["🔥 {0} days in a row","🔥 {0} أيام متتالية"],"💰 {} hadafka: {}":["💰 {0} of goal: {1}","💰 {0} من الهدف: {1}"],"🏆 Hadafka waa la gaaray: {}":["🏆 Goal reached: {0}","🏆 تم بلوغ الهدف: {0}"],"La bixiyay ({})":["Paid ({0})","المدفوع ({0})"],"Bil kasta · maalinta {}":["Monthly · day {0}","شهرياً · يوم {0}"],"Dhammaad ({} bilood)":["Payoff ({0} months)","السداد ({0} أشهر)"],"✓ Bishan waa la bixiyay ({}) · hadhay {}":["✓ Paid this month ({0}) · {1} left","✓ دُفع هذا الشهر ({0}) · متبقٍ {1}"],"⚠ Waa ka dib {} maalmood: bixi {}":["⚠ {0} days late: pay {1}","⚠ متأخر {0} أيام: ادفع {1}"],"⏰ Maanta waa maalinta bixinta: {}":["⏰ Today is payment day: {0}","⏰ اليوم موعد الدفع: {0}"],"⏰ {} maalmood kadib ({}): bixi {}":["⏰ In {0} days ({1}): pay {2}","⏰ بعد {0} أيام ({1}): ادفع {2}"],"Bixi {} ka hor {} ({} maalmood)":["Pay {0} before {1} ({2} days)","ادفع {0} قبل {1} ({2} أيام)"],"Hadhay {} · bishii {}":["{0} left · {1}/month","متبقٍ {0} · {1} شهرياً"],"Hadhay {} · bishii {} · dhammaad {}":["{0} left · {1}/month · payoff {2}","متبقٍ {0} · {1} شهرياً · السداد {2}"],"La bixiyay {} / {} · hadhay {} · {} maalmood: {}":["Paid {0} / {1} · {2} left · {3} days: {4}","المدفوع {0} / {1} · متبقٍ {2} · {3} يوماً: {4}"],"💳 {} deynta waa la bixiyay":["💳 {0} of the debt paid","💳 سُدِّد {0} من الدين"],"Deynta: {} maalmood ka hor iyo maalinta bixinta":["Debts: {0} days before and on payment day","الديون: قبل {0} أيام ويوم الدفع"],"{} daqiiqo ka hor":["{0} minutes before","قبل {0} دقائق"],"Jimcaha {}: dib-u-eegista toddobaadka":["Friday {0}: weekly review","الجمعة {0}: المراجعة الأسبوعية"],"Ogeysiisyada: app-ka ka fur Home Screen (iOS {}+). Hadda xusuusintu waxay ka muuqanaysaa app-ka gudihiisa.":["Notifications: open the app from the Home Screen (iOS {0}+). For now reminders show inside the app.","الإشعارات: افتح التطبيق من الشاشة الرئيسية (iOS {0}+). حالياً تظهر التذكيرات داخل التطبيق."],"🔥 Caadooyinka maanta: {} ayaa hadhay":["🔥 Today's habits: {0} left","🔥 عادات اليوم: بقي {0}"],"✓ Online waa ku xiran yahay · ugu dambeyn {}":["✓ Connected online · last {0}","✓ متصل عبر الإنترنت · آخر مزامنة {0}"],"📄 PDF: warbixin {} maalmood":["📄 PDF: {0}-day report","📄 PDF: تقرير {0} يوماً"],"tusaale: Maalin kasta {} ka fiicnaan":["e.g. {0} better every day","مثلاً أفضل بـ {0} كل يوم"],"Xariiqda ugu dheer ≥{}":["Longest streak ≥{0}","أطول سلسلة ≥{0}"],"La sameeyay {} · Kaarka Nolosha":["Made {0} · Life Card","أُنشئ {0} · بطاقة الحياة"],"Salaadda Subax, adkaar, Quraan ({} bog + turjumaad)":["Fajr prayer, adhkar, Quran ({0} pages + translation)","صلاة الفجر، الأذكار، القرآن ({0} صفحة + ترجمة)"],"New Skill: {} saac (waqtiga bannaan ee xafiiska)":["New Skill: {0} hour (free time at the office)","مهارة جديدة: {0} ساعة (وقت الفراغ في المكتب)"],"Cishe, qorshee berri ({} hawlood), seexo {}":["Isha, plan tomorrow ({0} tasks), sleep at {1}","العشاء، خطّط للغد ({0} مهام)، النوم {1}"],"{} {}":["{0} {1}","{0} {1}"],"Maalin {}, {}: tagay":["Day {0}, {1}: went","اليوم {0}، {1}: حضر"],"Maalin {}, {}: seegay":["Day {0}, {1}: missed","اليوم {0}، {1}: غاب"],"Maalin {}, {}: weli":["Day {0}, {1}: upcoming","اليوم {0}، {1}: قادم"],"Maalin {}, {}: lama calaamadin":["Day {0}, {1}: not marked","اليوم {0}، {1}: غير مُقيَّم"],"+ Geli wixii aad qabatay {}–{}":["+ Log what you did {0}–{1}","+ سجّل ما أنجزته {0}–{1}"],"Lacag kayd · {} maalmood ayaa hadhay":["Savings · {0} days left","ادخار · بقي {0} يوماً"],"Xirfad · {} maalmood ayaa hadhay":["Skill · {0} days left","مهارة · بقي {0} يوماً"],"{}, {}":["{0}, {1}","{0}، {1}"],"{} maalmood ayaa hadhay":["{0} days left","بقي {0} يوماً"],"{} maalmood: {}":["{0} days: {1}","{0} يوماً: {1}"],"Tallaabo {}\nTallaabo {}\nTallaabo {}":["Step {0}\nStep {1}\nStep {2}","خطوة {0}\nخطوة {1}\nخطوة {2}"],"Tallaabo {}: ...\nTallaabo {}: ...\nTallaabo {}: ...":["Step {0}: ...\nStep {1}: ...\nStep {2}: ...","خطوة {0}: ...\nخطوة {1}: ...\nخطوة {2}: ..."],"Kha {}":["Thu {0}","خميس {0}"],"Axa {}":["Sun {0}","أحد {0}"],"Isn {}":["Mon {0}","اثنين {0}"],"Tal {}":["Tue {0}","ثلاثاء {0}"],"Arb {}":["Wed {0}","أربعاء {0}"],"Jim {}":["Fri {0}","جمعة {0}"],"Sab {}":["Sat {0}","سبت {0}"]},"r":[["Ka saar jadwalka: (.+)","Remove from schedule: $1","إزالة من الجدول: $1"],["Ka saar (.+)","Remove $1","إزالة $1"],["Qayb ahaan: (.+)","Partly: $1","جزئياً: $1"],["Waa la qabtay: (.+)","Done: $1","تم: $1"],["Waa lumay: (.+)","Lost: $1","ضاع: $1"],["La gaaray: (.+)","Achieved: $1","تحقق: $1"],["Beddel: (.+)","Switch: $1","تبديل: $1"],["Salaan, (.+)","Hi, $1","مرحباً، $1"],["(.+): waa la sameeyay","$1: done","$1: تم"],["(.+): weli lama samayn","$1: not done yet","$1: لم يُنجز بعد"],["(.+): hadhay (-?\\$[\\d,.]+)","$1: $2 left","$1: متبقٍ $2"],["(.+): sii wad, ha jebin xariiqda\\.","$1: keep going, don't break the streak.","$1: استمر، لا تكسر السلسلة."],["(.+)\\. Ha jebin xariiqda!","$1. Don't break the streak!","$1. لا تكسر السلسلة!"],["(\\d+) daqiiqo kadib: (.+)","In $1 minutes: $2","بعد $1 دقائق: $2"],["Hadda: (.+)","Now: $1","الآن: $1"],["Ugu badan: (.+) \\(([^,]+), ≈(.+) maalintii\\)\\. Kani waa kan ugu horreeya ee aad xakameyso\\.","Biggest: $1 ($2, ≈$3 per day). This is the first one to control.","الأكبر: $1 ($2، ≈$3 يومياً). هذا أول ما يجب ضبطه."],["Qaybta ugu daciifsan: (.+)\\. Toddobaadkan halkaas xoogga saar\\.","Weakest category: $1. Focus there this week.","أضعف فئة: $1. ركّز عليها هذا الأسبوع."],["(\\d{1,2}:\\d\\d) – (\\d{1,2}:\\d\\d) · (.+)","$1 – $2 · $3","$1 – $2 · $3"],["(.+) · (\\d+h(?: \\d+m)?|\\d+m)","$1 · $2","$1 · $2"],["💳 Bixi deynta: (.+) \\((.+)\\)","💳 Pay debt: $1 ($2)","💳 سدّد الدين: $1 ($2)"],["(.+) · (\\d{1,2} \\w+ \\d{4}) – (\\d{1,2} \\w+ \\d{4}) \\((\\d+) maalmood\\)","$1 · $2 – $3 ($4 days)","$1 · $2 – $3 ($4 يوماً)"],["(.+) · (Xirfad|Gym|Lacag kayd|Deyn bixin|Qorshe)","$1 · $2","$1 · $2"]]}/*END_I18N*/;
+const RXL=I18N.r.map(([re,en,ar])=>[new RegExp("^"+re+"$"),[en,ar]]);
+const MSO=["Jan","Feb","Mar","Abr","May","Jun","Lul","Ago","Seb","Okt","Nof","Dis"],MEN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],MAR=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const DSO=["Axad","Isniin","Talaado","Arbaco","Khamiis","Jimce","Sabti"],DEN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],DAR=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const TOK=/-?\$-?[\d,]+(?:\.\d+)?|\b\d{1,2} (?:Jan|Feb|Mar|Abr|May|Jun|Lul|Ago|Seb|Okt|Nof|Dis)(?: \d{4})?\b|\b(?:Jan|Feb|Mar|Abr|May|Jun|Lul|Ago|Seb|Okt|Nof|Dis) \d{4}\b|\b(?:Axad|Isniin|Talaado|Arbaco|Khamiis|Jimce|Sabti)\b|\b\d{1,2}:\d\d\b|\b\d+h(?: \d+m)?\b|\b\d+m\b|\d+(?:\.\d+)?%?/g;
+function tokT(v){if(LI<0)return v;
+  v=v.replace(/\b(Jan|Feb|Mar|Abr|May|Jun|Lul|Ago|Seb|Okt|Nof|Dis)\b/g,m=>(LI?MAR:MEN)[MSO.indexOf(m)]);
+  v=v.replace(/\b(Axad|Isniin|Talaado|Arbaco|Khamiis|Jimce|Sabti)\b/g,m=>(LI?DAR:DEN)[DSO.indexOf(m)]);
+  if(LI===1&&/^\d+h(?: \d+m)?$|^\d+m$/.test(v))v=v.replace(/h/,"س").replace(/m/,"د");
+  return v}
+function tr(t){let e=I18N.x[t];if(e)return e[LI];
+  const toks=[];const key=t.replace(TOK,v=>{toks.push(v);return"{}"});
+  if(toks.length){e=I18N.t[key];if(e)return e[LI].replace(/\{(\d)\}/g,(_,n)=>tokT(toks[+n]||""));if(key==="{}"||/^[{}\s,·:–\-/()≈+−✓✗½]*$/.test(key))return t.replace(TOK,tokT)}
+  for(const[re,o]of RXL){const m=t.match(re);if(m)return o[LI].replace(/\$(\d)/g,(_,n)=>{const g=m[+n]||"";const r=tr(g);return r==null?tokT(g):r})}
+  return null}
+function T(s){if(LI<0||s==null)return s;s=String(s);let m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),t=m[2];if(!t||!/[A-Za-z]/.test(t))return s;let r=tr(t);if(r!=null)return m[1]+r+m[3];m=s.match(/^([\s·]*)([\s\S]*?)([\s·]*)$/);if(m[2]&&m[2]!==t){r=tr(m[2]);if(r!=null)return m[1]+r+m[3]}return s}
+const NOTR=new Set(["SCRIPT","STYLE","TEXTAREA"]);
+function trNode(n){if(n.nodeType===3){const p=n.parentElement;if(!p||NOTR.has(p.tagName)||p.closest("[data-notr]"))return;const o=n.data,r=T(o);if(r!==o)n.data=r}
+  else if(n.nodeType===1){if(n.tagName==="SCRIPT"||n.tagName==="STYLE")return;for(const a of["placeholder","aria-label","title"]){const v=n.getAttribute(a);if(v){const r=T(v);if(r!==v)n.setAttribute(a,r)}}if(n.tagName!=="TEXTAREA")for(const c of n.childNodes)trNode(c)}}
+if(LI>=0){document.documentElement.lang=LANG;if(LANG==="ar")document.documentElement.dir="rtl";document.title=T(document.title);trNode(document.body);
+  new MutationObserver(L=>{for(const m of L){if(m.type==="attributes")trNode(m.target);else for(const n of m.addedNodes)trNode(n)}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["placeholder","aria-label","title"]})}
 const BASE={sk:["Xirfad cusub","#2a7de1"],sp:["Ruuxi","#1f9d6b"],he:["Caafimaad & Gym","#d94f8a"],fa:["Qoys & nasasho","#c98a12"],wo:["Shaqo","#7a5cc7"],fi:["Lacag","#178a8a"],w1:["Taleefan / Social media","#f2553a",1],w2:["Sheeko & fadhi","#e8743b",1],w3:["Hurdo dheeraad","#b5523b",1],ws:["Waqti lumay (kale)","#d9412a",1]};
 let custom=[],CATS={};
 const PAL=["#ff7043","#c2185b","#8e24aa","#5d4037","#00897b","#3949ab","#f9a825","#6d4c41"];
@@ -447,7 +562,7 @@ function render(){
   {const D=ord.filter(([x])=>x.d);$("mlc").hidden=!xs.length;
    $("mlog").innerHTML=ord.map(([x])=>{const C=CATS[x.c]||CATS.sk,w=isW(x.c),xm=Math.max(0,x.m-(x.d?wOv(x,v):0));return `<div class="x xl ${w?"xw":"xg"}" style="grid-template-columns:52px minmax(0,1fr) auto;padding-right:12px"><div class="tr">${esc(x.s||"–")}<small>– ${esc(x.e||"")}</small></div><div><div class="t" style="${x.d?"":"opacity:.55"}">${esc(x.t)}</div><div class="bdg"><span class="${w?"bl":"bg"}">${w?"Lumay":"Faa'iido"}</span><span class="bc" style="border-color:${C[1]}"><i class="dot" style="background:${C[1]}"></i>${esc(C[0])}</span>${x.d?"":'<span class="bc">lama qabsan</span>'}</div></div><b style="white-space:nowrap;color:${w?"var(--lostink)":"var(--ok)"}">${w?"−":"+"}${hm(xm)}</b></div>`}).join("");
    $("mltot").textContent=xs.length?xs.length+" gelin":"";$("mlsum").innerHTML=sumHtml(msel)}
-  stats();renderProj();renderCats();
+  stats();renderProj();renderCats();renderHabits();renderFocus();renderGoals();renderDebtCard();remUI();
 }
 function stats(){
   let w="";for(let i=6;i>=0;i--){const d=add(cur,-i),s=score(d),dt=parse(d);
@@ -486,7 +601,7 @@ function resolveCat(name,w){const L=name.toLowerCase();for(const[k,c]of Object.e
   const k="c"+Date.now().toString(36)+Math.floor(Math.random()*99);custom.push({k,n:name,col:PAL[custom.length%PAL.length],w:!!w});buildCats();saveSettings();return k}
 function renderCats(){const L=custom.map((c,i)=>[c,i]).filter(([c])=>!c.h);
   $("catl").innerHTML=L.length?L.map(([c,i])=>`<div class="x" style="grid-template-columns:minmax(0,1fr) auto"><div><i class="dot" style="background:${esc(c.col)}"></i>${esc(c.n)} <button type="button" class="gl" data-ctg="${i}" style="margin:0 0 0 6px;min-height:32px;color:${c.w?"var(--lostink)":"var(--ok)"}" aria-label="Beddel: ${c.w?"waqti lumay":"faa'iido"}">${c.w?"waqti lumay ⇄":"faa'iido ⇄"}</button></div><button class="del" data-cdel="${i}" aria-label="Ka saar">×</button></div>`).join(""):`<p class="muted" style="margin:6px 0">Weli nooc cusub lama darin.</p>`}
-const saveSettings=()=>save("settings",{blocks,cats:custom});
+const saveSettings=()=>save("settings",{blocks,cats:custom,habits,goals,rem,prof});
 
 $("prows").addEventListener("click",e=>{const bx=e.target.closest("[data-bx]");if(bx){if(!bx.dataset.arm){bx.dataset.arm=1;bx.textContent="Tirtir?";bx.style.cssText="font-size:13px;font-weight:800;color:var(--lostink)";setTimeout(()=>{if(bx.isConnected){delete bx.dataset.arm;bx.textContent="×";bx.style.cssText=""}},4000);return}blocks=blocks.filter(x=>x.id!==bx.dataset.bx);saveBlocks();renderEd();return}
 const g=e.target.closest(".gl");if(g){const bl=blocks.find(x=>x.id===g.dataset.gl);if(bl){$("xs1").value=bl.t;$("xe1").value=bl.e;$("xcn").value=(CATS[bl.c]||CATS.sk)[0];$("xcwl").hidden=true;$("addf").scrollIntoView({behavior:"smooth",block:"center"});setTimeout(()=>$("xt").focus(),350)}return}
@@ -522,12 +637,12 @@ $("catl").addEventListener("click",e=>{const tg=e.target.closest("[data-ctg]");i
 $("reset").onclick=()=>{blocks=DEF.map(b=>({...b}));saveBlocks();renderEd()};
 
 let ME="";
-function setMe(n){ME=n||"";$("hello").textContent=ME?"Salaan, "+ME:"Salaan";try{localStorage.setItem("kn_me",ME)}catch(e){}}
-$("welf").addEventListener("submit",e=>{e.preventDefault();const n=$("wn").value.trim();if(!n)return;setMe(n);if(document.querySelector('input[name=wj]:checked').value==="b"){blocks=[];saveSettings()}$("wel").hidden=true;render();renderEd()});
+function setMe(n){ME=n||"";$("hello").textContent=ME?"Salaan, "+ME:"Salaan";try{localStorage.setItem("kn_me",ME)}catch(e){}try{avUI()}catch(e){}}
+$("welf").addEventListener("submit",e=>{e.preventDefault();const n=$("wn").value.trim();if(!n)return;prof.n=n;prof.since=NOW();setMe(n);saveSettings();if(document.querySelector('input[name=wj]:checked').value==="b"){blocks=[];saveSettings()}$("wel").hidden=true;render();renderEd()});
 function local(){
   $("status").textContent="Xogtu waxay si toos ah ugu keydsan tahay taleefankan.";
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith("kn-"))continue;const v=JSON.parse(localStorage.getItem(k));
-    if(k==="kn-settings"){SU=v.u||0;if(v.blocks)blocks=v.blocks;if(Array.isArray(v.cats)){custom=v.cats;buildCats()}}else if(k==="kn-projects"){PU=v.u||0;projects=Array.isArray(v.list)?v.list:[]}else if(k.startsWith("kn-day-"))days[k.slice(7)]=v}}catch(e){}
+    if(k==="kn-settings"){SU=v.u||0;if(v.blocks)blocks=v.blocks;if(Array.isArray(v.cats)){custom=v.cats;buildCats()}applyS(v)}else if(k==="kn-projects"){PU=v.u||0;projects=Array.isArray(v.list)?v.list:[]}else if(k.startsWith("kn-day-"))days[k.slice(7)]=v}}catch(e){}
   {let m=null;try{m=localStorage.getItem("kn_me")}catch(e){}
    if(m)setMe(m);else{let has=false;try{for(let i=0;i<localStorage.length;i++)if(localStorage.key(i).startsWith("kn-")){has=true;break}}catch(e){}
      if(has)setMe("Dayib");else{$("wel").hidden=false;setTimeout(()=>$("wn").focus(),100)}}}
@@ -559,13 +674,13 @@ function buildReport(){const from=add(TODAY,-29);let rows="",sp=0,n=0,G=0,Lo=0;
 $("dlo").onclick=()=>{const h=$("dlm").hidden;$("dlm").hidden=!h;$("dlo").setAttribute("aria-expanded",String(h))};
 $("pdf").onclick=()=>{buildReport();$("rpt").hidden=false;setTimeout(()=>{try{window.print()}catch(e){$("status").textContent="Daabacaadda lama furi karo halkan. Ka fur app-ka Safari ama Chrome."}},150)};
 window.addEventListener("afterprint",()=>{$("rpt").hidden=true});
-$("exp").onclick=()=>{const data=JSON.stringify({app:"kaarka",v:2,blocks,cats:custom,projects,days},null,1);
+$("exp").onclick=()=>{const data=JSON.stringify({app:"kaarka",v:3,blocks,cats:custom,habits,goals,rem,prof,projects,days},null,1);
   const b=new Blob([data],{type:"application/json"}),a=document.createElement("a");
   a.href=URL.createObjectURL(b);a.download="kaarka-kayd-"+TODAY+".json";document.body.appendChild(a);a.click();
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);$("status").textContent="Kaydka waa la soo dejiyay."};
 $("imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;
   try{const v=JSON.parse(await f.text());if(v.app!=="kaarka")throw 0;
-    if(Array.isArray(v.cats)){custom=v.cats;buildCats()}if(Array.isArray(v.blocks)&&v.blocks.length)blocks=v.blocks;saveSettings();if(Array.isArray(v.projects)){projects=v.projects;saveProj()}
+    if(Array.isArray(v.cats)){custom=v.cats;buildCats()}if(Array.isArray(v.blocks)&&v.blocks.length)blocks=v.blocks;applyS(v);saveSettings();if(Array.isArray(v.projects)){projects=v.projects;saveProj()}
     for(const[d,val]of Object.entries(v.days||{})){if(/^\d{4}-\d\d-\d\d$/.test(d)){days[d]=val;save("day-"+d,val)}}
     render();renderEd();$("status").textContent="Kaydka waa la soo celiyay."}
   catch(err){$("status").textContent="Faylkan ma aha kayd Kaarka ah."}
@@ -573,7 +688,7 @@ $("imp").onchange=async e=>{const f=e.target.files[0];if(!f)return;
 
 let projects=[],popen=null;
 const saveProj=()=>save("projects",{list:projects});
-const KL={xirfad:"Xirfad",lacag:"Lacag kayd",gym:"Gym",kale:"Qorshe"};
+const KL={xirfad:"Xirfad",lacag:"Lacag kayd",gym:"Gym",deyn:"Deyn bixin",kale:"Qorshe"};
 const money=n=>(n<0?"-$":"$")+(Math.round(Math.abs(n)*100)/100).toLocaleString("en-US");
 const fdate=d=>{const x=parse(d);return x.getDate()+" "+MON[x.getMonth()]};
 const gymAuto=d=>{const v=days[d];if(!v)return null;let r=null;for(const b of blocks)if(b.c==="he"&&v.s[b.id]!=null){r=v.s[b.id]>=0.5?1:0;if(r)break}return r};
@@ -589,6 +704,7 @@ function pstat(p){const L=p.logs||[],st=p.steps||[],sd=st.filter(x=>x.d).length,
     const past=cells.filter(c=>c[0]<=TODAY).length;let sk=0;
     for(let i=cells.length-1;i>=0;i--){const[d,a]=cells[i];if(d>TODAY)continue;if(a===1)sk++;else if(d===TODAY&&a==null)continue;else break}
     Object.assign(R,{n,cells,went,miss,past,sk,todayA:gymAt(p,TODAY),pct:Math.round(went/n*100),rate:past?Math.round(went/past*100):0})}
+  else if(p.k==="deyn")Object.assign(R,debtStat(p,L));
   else R.pct=st.length?Math.round(sd/st.length*100):0;
   return R}
 const gymGrid=(p,S,click)=>`<div class="gg">${S.cells.map(([d,a],i)=>{const fut=d>TODAY,c=a===1?"g1":a===0?"g0":fut?"gf":"",lab=`Maalin ${i+1}, ${fdate(d)}: ${a===1?"tagay":a===0?"seegay":fut?"weli":"lama calaamadin"}`;
@@ -608,6 +724,7 @@ function finRules(p,S){const r=[];
 function renderHor(){const from=add(TODAY,-29),W=[];
   $("hproj").innerHTML=projects.length?projects.map(p=>{const S=pstat(p),L30=S.L.filter(l=>l.d>=from);let line;
     if(p.k==="lacag"){const n30=L30.reduce((a,l)=>a+(l.o?-1:1)*(+l.a||0),0);line=`Haraaga <b>${money(S.bal)}</b>${p.goal?" / "+money(p.goal):""} · 30 maalmood: <b>${n30>=0?"+":""}${money(n30)}</b>`}
+    else if(p.k==="deyn"){const n30=L30.reduce((a,l)=>a+(+l.a||0),0);line=`La bixiyay <b>${money(S.paid)}</b> / ${money(p.total||0)} · hadhay <b>${money(S.bal)}</b> · 30 maalmood: ${money(n30)}`}
     else if(p.k==="gym"){line=`Tagay <b>${S.went}/${S.n}</b> · Seegay ${S.miss} · Joogteyn <b>${S.rate}%</b> · Xariiq ${S.sk}`}
     else{const m30=L30.reduce((a,l)=>a+(+l.m||0),0);line=`<b>${S.sd}/${S.st.length}</b> tallaabo · 30 maalmood: <b>${hm(m30)}</b> shaqo (${L30.length} gelin)`}
     return `<div class="mp"><div class="top"><span>${esc(p.n)} <span class="tag">· ${KL[p.k]||"Qorshe"}</span></span><span>${S.pct}%</span></div><div class="track"><div class="fill ${S.pct>=100?"":S.pct<50?"low":"mid"}" style="width:${S.pct}%"></div></div><span class="tag">${line}</span></div>`}).join("")
@@ -618,10 +735,11 @@ function renderHor(){const from=add(TODAY,-29),W=[];
     else if(p.k==="gym"){let c=0,st=0;const ms=[5,10,15,20,25,30].filter(x=>x<=S.n);
       for(const[d,a]of S.cells){if(a===1){c++;st++;if(ms.includes(c))W.push([d,`${c===S.n?"🏆":"💪"} ${c} maalmood Gym`,p.n]);if(st===7)W.push([d,"🔥 7 maalmood oo isku xiga",p.n])}else if(a===0)st=0}}
     else{for(const x of S.st)if(x.d)W.push([x.dd||"",`✓ ${x.n}`,p.n]);if(S.st.length&&S.sd===S.st.length){const lst=S.st.map(x=>x.dd||"").sort().pop();W.push([lst,"🏆 Qorshaha waa la dhammeeyay",p.n])}}}
+  extraWins(W);
   W.sort((a,b)=>b[0].localeCompare(a[0]));
   $("hwins").innerHTML=W.length?W.slice(0,30).map(([d,t,n])=>`<div class="lg"><span class="dd">${d?(d===TODAY?"Maanta":esc(fdate(d))):"–"}</span><span><b>${esc(t)}</b><br><span class="tag">${esc(n)}</span></span><span></span></div>`).join("")
     :`<p class="muted" style="margin:0">Marka aad tallaabo dhammayso, lacag kaydiso ama Gym tagto, guulahaaga halkan ayay ka muuqan doonaan.</p>`}
-const subOf=(p,S)=>p.k==="lacag"?`${money(S.bal)} / ${p.goal?money(p.goal):"hadaf la'aan"} · hadhay ${money(S.rem)}`:p.k==="gym"?`Tagay <b>${S.went}</b> · Seegay <b>${S.miss}</b> · ${S.n-S.past} maalmood ayaa hadhay`:`${S.sd}/${S.st.length} tallaabo · ${hm(S.mn)} shaqo`;
+const subOf=(p,S)=>p.k==="deyn"?`Hadhay ${money(S.bal)} · bishii ${money(p.plan||0)}${S.payoff?" · dhammaad "+S.payoff:""}`:p.k==="lacag"?`${money(S.bal)} / ${p.goal?money(p.goal):"hadaf la'aan"} · hadhay ${money(S.rem)}`:p.k==="gym"?`Tagay <b>${S.went}</b> · Seegay <b>${S.miss}</b> · ${S.n-S.past} maalmood ayaa hadhay`:`${S.sd}/${S.st.length} tallaabo · ${hm(S.mn)} shaqo`;
 function renderProj(){
   $("plist").innerHTML=projects.length?projects.map(p=>{const S=pstat(p),open=popen===p.id,tl=S.L.filter(l=>l.d===TODAY);
     const when=p.k==="gym"||S.left==null?"":S.left>=0?` · ${S.left} maalmood ayaa hadhay`:" · waqtigii waa dhammaaday";
@@ -636,6 +754,7 @@ function renderProj(){
           <div class="two"><select name="o" aria-label="Nooca"><option value="">+ Dhigasho</option><option value="1">− Ka bixid</option></select><input name="v" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Lacagta ($)" required aria-label="Lacagta"></div>
           <input name="t" placeholder="Sababta: mushahar, gunno, xaalad degdeg ah..." required aria-label="Sababta">
           <input name="d" type="date" value="${TODAY}" max="${TODAY}" aria-label="Taariikhda"><button class="btn1">+ Geli</button></form>`}
+      else if(p.k==="deyn"){top=debtTop(p,S);form=debtForm(p)}
       else if(p.k==="gym"){
         top=`<div class="fk"><div><b>${S.went}/${S.n}</b><span>Maalmo la tagay</span></div><div><b>${S.miss}</b><span>Maalmo la seegay</span></div><div><b>${S.rate}%</b><span>Joogteyn</span></div><div><b>${S.sk}</b><span>Xariiq (isku xigta)</span></div></div>
         <h3>Maanta</h3><div class="two"><button type="button" class="p v1" data-gq="${esc(p.id)}" data-v="1" aria-pressed="${S.todayA===1}">✓ Waan tagay</button><button type="button" class="p v0" data-gq="${esc(p.id)}" data-v="0" aria-pressed="${S.todayA===0}">✗ Ma tagin</button></div>
@@ -656,22 +775,25 @@ function renderProj(){
     const items=tl.length?`<ul class="inlog">${tl.map(l=>`<li style="border-color:var(--g2)">${esc(l.t)}${l.m?` · <b>${hm(l.m)}</b>`:""}${l.a?` · <b>${l.o?"−":"+"}${money(+l.a)}</b>`:""}</li>`).join("")}</ul>`:"";
     let extra="";
     if(p.k==="gym"){const a=gymAt(p,cur);extra=`<span class="tag">${cur===TODAY?"Maanta":"Maalintan"}: <b style="color:${a===1?"var(--ok)":a===0?"var(--lostink)":"var(--mute)"}">${a===1?"✓ waa la tagay":a===0?"✗ lama tagin":"weli lama calaamadin"}</b> · Tagay ${S.went} · Seegay ${S.miss} · Hadhay ${S.n-S.past}</span>${gymGrid(p,S,false)}`}
+    else if(p.k==="deyn")extra=`<span class="tag">${debtLine(p,S)}</span>`;
     else if(p.k==="lacag")extra=`<span class="tag">Haraaga <b>${money(S.bal)}</b> · Bishan ${money(S.mon)} · Hadhay ${money(S.rem)}</span>`;
     return `<div class="mp"><div class="top"><span>${esc(p.n)}</span><span>${S.pct}%</span></div><div class="track"><div class="fill" style="width:${S.pct}%"></div></div>${extra}
     ${items||(p.k==="gym"?"":`<span class="tag">${cur===TODAY?"Maanta":"Maalintan"} wax lama gelin</span>`)}</div>`}).join("");
 }
 const TPL={pm:{n:"",k:"xirfad",s:TODAY,e:"",st:""},
   lacag:{n:"",k:"lacag",s:"2027-01-01",e:"2027-12-31",st:""},
-  gym:{n:"Gym: 30 maalmood",k:"gym",s:TODAY,e:"",st:"",len:30}};
-const pkSync=()=>{const k=$("pk").value;$("pgl").hidden=k!=="lacag";$("pdl").hidden=k!=="gym";$("pel").hidden=k==="gym";$("pstl").hidden=k==="lacag"||k==="gym"};
+  gym:{n:"Gym: 30 maalmood",k:"gym",s:TODAY,e:"",st:"",len:30},
+  deyn:{n:"",k:"deyn",s:TODAY,e:"",st:""}};
+const pkSync=()=>{const k=$("pk").value;$("pgl").hidden=k!=="lacag";$("pdl").hidden=k!=="gym";$("pel").hidden=k==="gym";$("pstl").hidden=k==="lacag"||k==="gym"||k==="deyn";$("pdg").hidden=k!=="deyn";$("pel").hidden=k==="gym"||k==="deyn"};
 $("pnew").onclick=()=>{$("pf").hidden=false;$("pn").focus()};
 $("pfx").onclick=()=>{$("pf").hidden=true};
 $("pk").onchange=pkSync;
-$("pf").addEventListener("click",e=>{const t=e.target.dataset.tpl;if(!t)return;const T=TPL[t];$("pn").value=T.n;$("pk").value=T.k;$("ps1").value=T.s;$("pe1").value=T.e;$("pst").value=T.st;if(T.len)$("pdn").value=T.len;pkSync();(t==="lacag"?$("pn"):$("pn")).focus();$("pn").placeholder=t==="lacag"?"Magaca: tusaale Gurmad, Gaari, Guri, Hajj...":t==="pm"?"Magaca xirfadda: tusaale Excel, English, Project Management...":"Magaca qorshaha";if(t==="pm")$("pst").placeholder="Tallaabo 1: ...\nTallaabo 2: ...\nTallaabo 3: ..."});
+$("pf").addEventListener("click",e=>{const t=e.target.dataset.tpl;if(!t)return;const T=TPL[t];$("pn").value=T.n;$("pk").value=T.k;$("ps1").value=T.s;$("pe1").value=T.e;$("pst").value=T.st;if(T.len)$("pdn").value=T.len;pkSync();(t==="lacag"?$("pn"):$("pn")).focus();$("pn").placeholder=t==="lacag"?"Magaca: tusaale Gurmad, Gaari, Guri, Hajj...":t==="deyn"?"Magaca deynta: tusaale Deynta gaariga, Deynta Cali...":t==="pm"?"Magaca xirfadda: tusaale Excel, English, Project Management...":"Magaca qorshaha";if(t==="pm")$("pst").placeholder="Tallaabo 1: ...\nTallaabo 2: ...\nTallaabo 3: ..."});
 $("pf").addEventListener("submit",e=>{e.preventDefault();const n=$("pn").value.trim();if(!n)return;if(projects.some(x=>x.n.trim().toLowerCase()===n.toLowerCase())){$("pfm").textContent="Qorshe magacan leh horay ayuu u jiraa. Magac kale dooro.";$("pn").focus();return}$("pfm").textContent="";const k=$("pk").value,start=$("ps1").value||TODAY,len=Math.max(1,Math.min(366,+$("pdn").value||30));
-  const p={id:"p"+Date.now().toString(36),n,k,start,end:k==="gym"?add(start,len-1):($("pe1").value||""),steps:k==="lacag"||k==="gym"?[]:$("pst").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>({n:x,d:false})),goal:k==="lacag"?(+$("pg").value||0):0,logs:[]};
+  const p={id:"p"+Date.now().toString(36),n,k,start,end:k==="gym"?add(start,len-1):($("pe1").value||""),steps:k==="lacag"||k==="gym"||k==="deyn"?[]:$("pst").value.split("\n").map(x=>x.trim()).filter(Boolean).map(x=>({n:x,d:false})),goal:k==="lacag"?(+$("pg").value||0):0,logs:[]};
   if(k==="lacag"){p.base=+$("pb").value||0;p.plan=+$("pm").value||0;p.inc=+$("pi").value||0}
   if(k==="gym"){p.len=len;p.att={}}
+  if(k==="deyn"){const tot=+$("pdt").value||0,pl=+$("pdm").value||0;if(!tot||!pl){$("pfm").textContent="Geli wadarta deynta iyo inta bil kasta la bixinayo.";(tot?$("pdm"):$("pdt")).focus();return}Object.assign(p,{total:tot,base:+$("pdp").value||0,plan:pl,due:Math.max(1,Math.min(31,+$("pdd").value||1)),who:$("pdw").value.trim(),end:""})}
   projects.push(p);popen=p.id;saveProj();$("pf").reset();$("pf").hidden=true;pkSync();renderProj()});
 $("plist").addEventListener("click",e=>{const po=e.target.closest("[data-po]");if(po){popen=popen===po.dataset.po?null:po.dataset.po;renderProj();return}
   const gy=e.target.closest("[data-gy]");if(gy){const p=projects.find(x=>x.id===gy.dataset.gy);if(p){p.att=p.att||{};const d=gy.dataset.d,a=gymAt(p,d);if(a==null)p.att[d]=1;else if(a===1)p.att[d]=0;else delete p.att[d];if(p.att[d]===undefined&&gymAuto(d)!=null)p.att[d]=null;saveProj();render()}return}
@@ -683,18 +805,18 @@ $("plist").addEventListener("submit",e=>{e.preventDefault();const f=e.target;
   if(f.dataset.pa){const p=projects.find(x=>x.id===f.dataset.pa),v=f.querySelector("input").value.trim();if(p&&v){p.steps.push({n:v,d:false});saveProj();render()}return}
   if(f.dataset.pe){const p=projects.find(x=>x.id===f.dataset.pe);if(p){p.goal=+f.g.value||0;p.plan=+f.pm.value||0;p.inc=+f.pi.value||0;p.end=f.e.value||"";saveProj();render()}return}
   if(f.dataset.pl){const p=projects.find(x=>x.id===f.dataset.pl);if(!p)return;const t=f.t.value.trim(),v=+f.v.value||0,d=f.d.value||TODAY;if(!t)return;
-    if(p.k==="lacag"){if(!v)return;const l={d,t,a:v};if(f.o.value)l.o=1;p.logs.push(l)}else{p.logs.push({d,t,m:v});if(p.k==="gym"&&v>0){p.att=p.att||{};if(!(d in p.att))p.att[d]=1}}saveProj();render()}});
+    if(p.k==="lacag"){if(!v)return;const l={d,t,a:v};if(f.o.value)l.o=1;p.logs.push(l)}else if(p.k==="deyn"){if(!v)return;p.logs.push({d,t:t||"Bixin",a:v})}else{p.logs.push({d,t,m:v});if(p.k==="gym"&&v>0){p.att=p.att||{};if(!(d in p.att))p.att[d]=1}}saveProj();render()}});
 let SU=0,PU=0,SY={},syT=null,syBusy=false,syLast="";
 try{SY=JSON.parse(localStorage.getItem("kn_sync")||"{}")}catch(e){SY={}}
 const GH="https://api.github.com",SDESC="Kaarka Nolosha sync",SFILE="kaarka-data.json";
 const gh=(p,o={})=>fetch(GH+p,{...o,headers:{Authorization:"Bearer "+SY.t,Accept:"application/vnd.github+json","Content-Type":"application/json"},cache:"no-store"}).then(async r=>{if(!r.ok){const e=new Error("gh "+r.status);e.status=r.status;throw e}return r.json()});
-const snapS=()=>({app:"kaarka",v:3,settings:{blocks,cats:custom,u:SU},projects:{list:projects,u:PU},days});
+const snapS=()=>({app:"kaarka",v:3,settings:setObj(),projects:{list:projects,u:PU},days});
 async function readRemote(){const g=await gh("/gists/"+SY.id);const f=g.files&&g.files[SFILE];if(!f)return null;let c=f.content;if(f.truncated)c=await fetch(f.raw_url,{cache:"no-store"}).then(r=>r.text());try{return JSON.parse(c)}catch(e){return null}}
 function mergeIn(r){if(!r)return true;let ch=false,localNewer=false;
   for(const[d,v]of Object.entries(r.days||{})){const l=days[d];if(!l||(v.u||0)>(l.u||0)){days[d]=v;try{localStorage.setItem("kn-day-"+d,JSON.stringify(v))}catch(e){}ch=true}else if((l.u||0)>(v.u||0))localNewer=true}
   for(const d of Object.keys(days))if(!(r.days||{})[d]&&days[d].u)localNewer=true;
   const rs=r.settings||{},rp=r.projects||{};
-  if((rs.u||0)>SU){if(Array.isArray(rs.blocks))blocks=rs.blocks;if(Array.isArray(rs.cats)){custom=rs.cats;buildCats()}SU=rs.u;try{localStorage.setItem("kn-settings",JSON.stringify({blocks,cats:custom,u:SU}))}catch(e){}ch=true}else if(SU>(rs.u||0))localNewer=true;
+  if((rs.u||0)>SU){if(Array.isArray(rs.blocks))blocks=rs.blocks;if(Array.isArray(rs.cats)){custom=rs.cats;buildCats()}applyS(rs);SU=rs.u;try{localStorage.setItem("kn-settings",JSON.stringify(setObj()))}catch(e){}ch=true}else if(SU>(rs.u||0))localNewer=true;
   if((rp.u||0)>PU){projects=Array.isArray(rp.list)?rp.list:[];PU=rp.u;try{localStorage.setItem("kn-projects",JSON.stringify({list:projects,u:PU}))}catch(e){}ch=true}else if(PU>(rp.u||0))localNewer=true;
   if(ch){render();if(!document.querySelector("#eds :focus"))renderEd()}return localNewer}
 async function syncNow(){if(!SY.t||!SY.id||syBusy)return;syBusy=true;syncUI("Waa la isku xirayaa…");
@@ -715,6 +837,235 @@ $("syn").onclick=()=>syncNow();
 $("syx").onclick=()=>{SY={};try{localStorage.removeItem("kn_sync")}catch(e){}syncUI()};
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncNow()});
 setInterval(()=>{if(document.visibilityState==="visible")syncNow()},60000);
+/* ===== Caadooyin, Focus, Hadafyo, Xusuusin, Deyn ===== */
+let habits=[],goals={},rem={on:false,b:5,hon:true,hb:"21:00",wr:true,dt:true},hman=false;
+function applyS(v){if(!v)return;if(v.prof&&typeof v.prof==="object"){prof={...prof,...v.prof};if(prof.n&&prof.n!==ME)setMe(prof.n)}if(Array.isArray(v.habits))habits=v.habits;if(v.goals&&typeof v.goals==="object"&&!Array.isArray(v.goals))goals=v.goals;if(v.rem&&typeof v.rem==="object")rem={...rem,...v.rem}}
+const setObj=()=>({blocks,cats:custom,habits,goals,rem,prof,u:SU});
+const NOW=()=>iso(new Date());
+const pad2=n=>String(n).padStart(2,"0");
+const hhmm=t=>{const d=new Date(t);return pad2(d.getHours())+":"+pad2(d.getMinutes())};
+
+/* --- Toast + ogeysiis --- */
+let toastT=null;
+function toast(t,b){$("tt").textContent=t;$("tb").textContent=b||"";$("toast").hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$("toast").hidden=true},9000)}
+$("tx").onclick=()=>{$("toast").hidden=true};
+async function notify(t,b){t=T(t);b=T(b||"");toast(t,b);
+  try{if("Notification"in window&&Notification.permission==="granted"){const r="serviceWorker"in navigator?await navigator.serviceWorker.getRegistration():null;
+    if(r&&r.showNotification)await r.showNotification(t,{body:b||"",icon:"icon-192.png",badge:"icon-192.png",tag:t});else new Notification(t,{body:b||""})}}catch(e){}}
+let AC=null;
+function unlockAudio(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}}
+function beep(){try{if(navigator.vibrate)navigator.vibrate([200,100,200]);if(!AC)return;let t=AC.currentTime;for(let i=0;i<3;i++){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=i===2?1046:784;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.28);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.3);t+=.35}}catch(e){}}
+
+/* --- Caadooyin + streak --- */
+const HSUG={so:[["💪","Gym"],["📖","Akhris 10 bog"],["💧","Biyo 8 koob"],["📿","Quraan 2 bog"],["🚶","Socod 30 daqiiqo"],["📵","Taleefan la'aan 1 saac"]],
+ en:[["💪","Gym"],["📖","Read 10 pages"],["💧","Drink 8 glasses of water"],["📿","Quran 2 pages"],["🚶","Walk 30 minutes"],["📵","1 hour phone-free"]],
+ ar:[["💪","النادي"],["📖","قراءة 10 صفحات"],["💧","شرب 8 أكواب ماء"],["📿","قرآن صفحتين"],["🚶","مشي 30 دقيقة"],["📵","ساعة بلا هاتف"]]}[LANG];
+const hDone=(h,d)=>!!(days[d]&&days[d].h&&days[d].h[h.id]);
+function hStreak(h,ref){let n=0;const now=NOW();for(let i=0;i<3650;i++){const d=add(ref,-i);if(hDone(h,d))n++;else if(i===0&&ref===now)continue;else break}return n}
+function hBest(h){let best=0,run=0,prev=null;for(const d of Object.keys(days).filter(d=>hDone(h,d)).sort()){run=prev&&add(prev,1)===d?run+1:1;prev=d;if(run>best)best=run}return best}
+function renderHabits(){const done=habits.filter(h=>hDone(h,cur)).length;
+  $("hbn").textContent=habits.length?`${done}/${habits.length} ${cur===NOW()?"maanta":"maalintan"}`:"";
+  $("hbl").innerHTML=habits.length?habits.map((h,i)=>{const on=hDone(h,cur),sk=hStreak(h,cur);
+    let dots="";for(let j=6;j>=0;j--){const d=add(cur,-j);dots+=`<i class="${hDone(h,d)?"on":""} ${j===0?"t":""}" title="${fdate(d)}"></i>`}
+    return `<div class="hab"><button type="button" class="hck ${on?"on":""}" data-hk="${esc(h.id)}" aria-pressed="${on}" aria-label="${esc(h.n)}: ${on?"waa la sameeyay":"weli lama samayn"}">${on?"✓":esc(h.e||"○")}</button>
+    <div><b style="font-size:15px;line-height:1.25;display:block">${esc(h.n)}</b><div class="hd7" aria-hidden="true">${dots}</div></div>
+    <span class="fire">${sk?`<span style="color:${sk>=7?"var(--lostink)":"var(--ink)"}">🔥 ${sk}</span>`:`<span class="muted">0</span>`}${hman?`<button type="button" class="del" data-hx="${esc(h.id)}" aria-label="Ka saar ${esc(h.n)}">×</button>`:""}</span></div>`}).join("")
+    :`<p class="muted" style="margin:4px 0">Weli caado ma jirto. Dooro mid hoose ama qor mid cusub.</p>`;
+  const sug=(hman||habits.length<3)?HSUG.filter(([e,n])=>!habits.some(h=>h.n.toLowerCase()===n.toLowerCase())):[];
+  $("hbs").innerHTML=sug.length?`<span class="muted" style="align-self:center">Tusaale:</span>`+sug.map(([e,n])=>`<button type="button" data-hs="${esc(n)}" data-he="${e}">${e} ${esc(n)}</button>`).join(""):"";
+  $("hbf").hidden=!(hman||!habits.length);$("hbm").hidden=!habits.length;$("hbm").textContent=hman?"✓ Dhammee maamulka":"✎ Maamul caadooyinka";
+  const from=add(NOW(),-29);
+  $("hbc30").hidden=!habits.length;
+  $("hb30").innerHTML=habits.map(h=>{const st=h.c&&h.c>from?h.c:from;let n=0,t=0;for(let d=st;d<=NOW();d=add(d,1)){t++;if(hDone(h,d))n++}const p=t?Math.round(n/t*100):0;
+    return `<div class="hb"><div class="top"><span>${esc(h.e||"")} ${esc(h.n)}</span><b>${n}/${t} · ${p}%</b></div><div class="track"><div class="fill ${cls(p)}" style="width:${p}%"></div></div><span class="muted">Xariiqda hadda 🔥 ${hStreak(h,NOW())} · ugu dheer ${hBest(h)}</span></div>`}).join("")}
+const addHabit=(n,e)=>{n=n.trim();if(!n)return;if(habits.some(h=>h.n.toLowerCase()===n.toLowerCase()))return;habits.push({id:"h"+Date.now().toString(36)+Math.floor(Math.random()*99),n,e:e||"",c:NOW()});saveSettings();render()};
+$("hbc").addEventListener("click",e=>{
+  const k=e.target.closest("[data-hk]");if(k){const h=habits.find(x=>x.id===k.dataset.hk);if(!h)return;const v=day(cur);v.h=v.h||{};
+    if(v.h[h.id])delete v.h[h.id];else{v.h[h.id]=1;unlockAudio();const sk=hStreak(h,cur);if([3,7,14,21,30,60,100].includes(sk))toast(`🔥 ${sk} maalmood oo isku xiga!`,h.n+": sii wad, ha jebin xariiqda.")}
+    saveDay(cur);render();return}
+  const s=e.target.closest("[data-hs]");if(s){addHabit(s.dataset.hs,s.dataset.he);return}
+  const x=e.target.closest("[data-hx]");if(x){if(!x.dataset.arm){x.dataset.arm=1;x.textContent="Tirtir?";x.style.cssText="font-size:13px;font-weight:800;color:var(--lostink)";setTimeout(()=>{if(x.isConnected){delete x.dataset.arm;x.textContent="×";x.style.cssText=""}},4000);return}
+    habits=habits.filter(h=>h.id!==x.dataset.hx);saveSettings();render()}});
+$("hbm").onclick=()=>{hman=!hman;render()};
+$("hbf").addEventListener("submit",e=>{e.preventDefault();addHabit($("hbi").value);$("hbi").value=""});
+
+/* --- Focus timer (Pomodoro) --- */
+let FS=null,FP={w:25,b:5},fAfter=null;
+try{FS=JSON.parse(localStorage.getItem("kn_focus")||"null")}catch(e){FS=null}
+try{Object.assign(FP,JSON.parse(localStorage.getItem("kn_fp")||"{}"))}catch(e){}
+const fSave=()=>{try{FS?localStorage.setItem("kn_focus",JSON.stringify(FS)):localStorage.removeItem("kn_focus");localStorage.setItem("kn_fp",JSON.stringify(FP))}catch(e){}};
+const fLeft=()=>FS?FS.dur*60000-FS.acc-(FS.run?Date.now()-FS.run:0):0;
+const fWorked=()=>FS?Math.min(FS.dur*60000,FS.acc+(FS.run?Date.now()-FS.run:0)):0;
+const clk=ms=>{ms=Math.max(0,Math.ceil(ms/1000));return pad2(Math.floor(ms/60))+":"+pad2(ms%60)};
+function fLog(endTs){if(!FS||FS.mode!=="w")return 0;const m=Math.round(fWorked()/60000);if(m<1)return 0;
+  const ck=FS.c?resolveCat(FS.c,false):"sk",v=day(FS.day);(v.x||(v.x=[])).push({t:FS.t||"Focus session",c:ck,s:hhmm(FS.first),e:hhmm(endTs||Date.now()),m,d:true,f:1});saveDay(FS.day);return m}
+function fStart(mode){unlockAudio();if(mode==="w"){FP.w=FP.w||25}
+  FS={mode,dur:mode==="w"?FP.w:FP.b,acc:0,run:Date.now(),first:Date.now(),t:$("ft").value.trim(),c:$("fcat").value.trim(),day:NOW()};fAfter=null;fSave();
+  if("Notification"in window&&Notification.permission==="default"&&rem.on)Notification.requestPermission().catch(()=>{});render()}
+function fDone(){const endTs=FS.run?Date.now()+fLeft():Date.now();beep();
+  if(FS.mode==="w"){const m=fLog(endTs);fAfter={m,t:FS.t};FS=null;fSave();notify("⏱ Focus waa dhammaaday ✓",`${m} daqiiqo ayaa Diiwaanka lagu daray. Hadda nasasho ${FP.b} daqiiqo.`)}
+  else{FS=null;fAfter=null;fSave();notify("☕ Nasashadu waa dhammaatay","Ku noqo shaqada: bilow focus kale.")}
+  render()}
+function fTick(){if(!FS)return;const L=fLeft();if(FS.run&&L<=0){fDone();return}
+  $("fclk").textContent=clk(L);$("ffill").style.width=Math.round((1-L/(FS.dur*60000))*100)+"%"}
+function renderFocus(){const run=!!FS;
+  $("fc").classList.toggle("focus-on",run);$("fc").classList.toggle("brk",run&&FS.mode==="b");
+  $("fset").hidden=run;$("fnow").hidden=!run;
+  document.querySelectorAll("[data-fw]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.fw===FP.w)));
+  document.querySelectorAll("[data-fb]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.fb===FP.b)));
+  const v=days[NOW()],F=(v&&v.x||[]).filter(x=>x.f&&x.d),fm=F.reduce((a,x)=>a+(+x.m||0),0);
+  $("fcn").textContent=F.length?`Maanta: ${F.length} session · ${hm(fm)}`:"";
+  if(run){$("fnow").textContent=FS.mode==="b"?"☕ Nasasho":"🎯 "+(FS.t||"Focus");$("fst").textContent=FS.run?(FS.mode==="w"?"Diiradda saar. Taleefanka dhig.":"Kac, biyo cab, indhaha naso."):"⏸ Waa la hakiyay";
+    $("fbtn").innerHTML=`<div class="two">${FS.run?`<button type="button" class="btn2" data-fa="pause">⏸ Hakii</button>`:`<button type="button" class="btn2" data-fa="resume">▶ Sii wad</button>`}<button type="button" class="btn1" data-fa="stop">■ ${FS.mode==="w"?"Jooji & keydi":"Jooji"}</button></div>`;fTick()}
+  else{$("fclk").textContent=clk((fAfter?FP.b:FP.w)*60000);$("ffill").style.width="0%";
+    $("fst").innerHTML=fAfter?`<b style="color:var(--ok)">Shaqo wanaagsan! ✓ ${hm(fAfter.m)} ayaa Diiwaanka lagu daray.</b>`:"Marka uu dhammaado, si toos ah ayuu Diiwaanka ugu qormaa.";
+    $("fbtn").innerHTML=fAfter?`<div class="two"><button type="button" class="btn1" data-fa="brk">☕ Nasasho ${FP.b}m</button><button type="button" class="btn2" data-fa="go">▶ Focus kale</button></div><button type="button" class="del" data-fa="skip" style="font-size:13px">Xir</button>`:`<button type="button" class="btn1" data-fa="go">▶ Bilow focus ${FP.w} daqiiqo</button>`}}
+$("fc").addEventListener("click",e=>{const w=e.target.closest("[data-fw]");if(w){FP.w=+w.dataset.fw;fSave();renderFocus();return}
+  const b=e.target.closest("[data-fb]");if(b){FP.b=+b.dataset.fb;fSave();renderFocus();return}
+  const a=e.target.closest("[data-fa]");if(!a)return;const k=a.dataset.fa;
+  if(k==="go")fStart("w");else if(k==="brk")fStart("b");else if(k==="skip"){fAfter=null;render()}
+  else if(k==="pause"&&FS&&FS.run){FS.acc+=Date.now()-FS.run;FS.run=null;fSave();render()}
+  else if(k==="resume"&&FS&&!FS.run){FS.run=Date.now();fSave();render()}
+  else if(k==="stop"&&FS){if(FS.mode==="w"){const m=fLog();fAfter=m?{m,t:FS.t}:null}FS=null;fSave();render()}});
+setInterval(fTick,1000);
+
+/* --- Hadafyada toddobaadka + dib-u-eegis --- */
+const wk=d=>{const x=parse(d);x.setDate(x.getDate()-((x.getDay()+1)%7));return iso(x)}; // toddobaadku wuxuu ka bilaabmaa Sabti, ku dhammaadaa Jimce
+const gW=k=>goals[k]||(goals[k]={l:[],r:""});
+function wSum(K){let n=0,sp=0,lost=0,fm=0,hd=0,ht=0;const now=NOW();
+  for(let i=0;i<7;i++){const d=add(K,i);if(d>now)break;const s=score(d);if(s){n++;sp+=s.p;lost+=s.lost}const v=days[d];
+    if(v)for(const x of v.x||[])if(x.f&&x.d)fm+=+x.m||0;for(const h of habits)if(!h.c||h.c<=d){ht++;if(hDone(h,d))hd++}}
+  return{avg:n?Math.round(sp/n):null,lost,fm,hp:ht?Math.round(hd/ht*100):null}}
+function renderGoals(){const now=NOW(),K=wk(now),g=goals[K]||{l:[],r:""},end=add(K,6);
+  $("gwk").textContent=fdate(K)+" – "+fdate(end);
+  const dn=g.l.filter(x=>x.d).length,p=g.l.length?Math.round(dn/g.l.length*100):0;
+  $("gfill").style.width=p+"%";$("gfill").className="fill "+(p>=100?"":p<50?"low":"mid");
+  $("gpct").textContent=g.l.length?`${dn}/${g.l.length} la gaaray · ${p}%`:"Dooro 3 hadaf oo cad toddobaadkan.";
+  $("gl").innerHTML=g.l.map((x,i)=>`<div class="x" style="grid-template-columns:24px minmax(0,1fr) auto"><input type="checkbox" data-gk="${i}" ${x.d?"checked":""} aria-label="La gaaray: ${esc(x.t)}"><div class="t">${x.d?`<s>${esc(x.t)}</s>`:esc(x.t)}</div><button type="button" class="del" data-gx="${i}" aria-label="Tirtir">×</button></div>`).join("");
+  const PK=add(K,-7),pg=goals[PK],un=pg?pg.l.filter(x=>!x.d&&!g.l.some(y=>y.t===x.t)):[];
+  $("gcarry").innerHTML=un.length?`<button type="button" class="gl" data-gc="1" style="width:100%">↪ Soo qaado ${un.length} hadaf oo toddobaadkii hore aan la gaarin</button>`:"";
+  const S=wSum(K);
+  $("gsum").innerHTML=`<div class="fk"><div><b>${S.avg!=null?S.avg+"%":"–"}</b><span>Celcelis heer</span></div><div><b>${hm(S.fm)}</b><span>Focus</span></div><div><b>${S.hp!=null?S.hp+"%":"–"}</b><span>Caadooyin</span></div><div><b>${hm(S.lost)}</b><span>Waqti lumay</span></div></div>`;
+  const fri=parse(now).getDay()===5,thu=parse(now).getDay()===4;
+  $("grh").textContent=fri?"📝 Maanta waa Jimce: dib-u-eeg toddobaadka":thu?"📝 Berri waa Jimce: diyaari dib-u-eegista":"Dib-u-eegista toddobaadka (Jimce)";
+  $("grh").style.color=fri?"var(--lostink)":"var(--ink)";
+  if(document.activeElement!==$("grt"))$("grt").value=g.r||"";
+  const past=Object.keys(goals).filter(k=>k<K&&(goals[k].l.length||goals[k].r)).sort().reverse().slice(0,12);
+  $("gpast").innerHTML=past.length?past.map(k=>{const G=goals[k],d=G.l.filter(x=>x.d).length,pp=G.l.length?Math.round(d/G.l.length*100):0;
+    return `<div class="lg" style="grid-template-columns:62px minmax(0,1fr) auto"><span class="dd">${esc(fdate(k))}</span><span>${d}/${G.l.length} hadaf${G.r?`<br><span class="tag">${esc(G.r.slice(0,120))}${G.r.length>120?"…":""}</span>`:""}</span><b>${pp}%</b></div>`}).join(""):`<p class="muted" style="margin:6px 0">Weli ma jiraan.</p>`}
+$("gf").addEventListener("submit",e=>{e.preventDefault();const t=$("gi").value.trim();if(!t)return;gW(wk(NOW())).l.push({t,d:false});$("gi").value="";saveSettings();render()});
+$("gc").addEventListener("change",e=>{const i=e.target.dataset.gk;if(i==null)return;const x=gW(wk(NOW())).l[+i];x.d=e.target.checked;if(x.d){x.dd=NOW();const g=goals[wk(NOW())];if(g.l.every(y=>y.d))toast("🎯 Dhammaan hadafyadii toddobaadka!","Hambalyo. Jimcaha qor dib-u-eegista.")}else delete x.dd;saveSettings();render()});
+$("gc").addEventListener("click",e=>{const x=e.target.closest("[data-gx]");if(x){gW(wk(NOW())).l.splice(+x.dataset.gx,1);saveSettings();render();return}
+  if(e.target.closest("[data-gc]")){const K=wk(NOW()),pg=goals[add(K,-7)],g=gW(K);for(const y of pg.l)if(!y.d&&!g.l.some(z=>z.t===y.t))g.l.push({t:y.t,d:false});saveSettings();render()}});
+$("grt").addEventListener("input",()=>{gW(wk(NOW())).r=$("grt").value;saveSettings()});
+
+/* --- Deyn bixin (bil kasta) --- */
+function debtStat(p,L){const tot=+p.total||0,plan=+p.plan||0,paid=(+p.base||0)+L.reduce((a,l)=>a+(+l.a||0),0),bal=Math.max(0,Math.round((tot-paid)*100)/100);
+  const now=new Date(),today=iso(now),ym=today.slice(0,7),mon=L.filter(l=>l.d.slice(0,7)===ym).reduce((a,l)=>a+(+l.a||0),0);
+  const dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),dueD=ym+"-"+pad2(Math.min(p.due||1,dim));
+  const need=Math.min(plan,bal+mon),monthLeft=Math.max(0,Math.round((need-mon)*100)/100),daysTo=Math.round((parse(dueD)-parse(today))/864e5);
+  const status=bal<=0?"done":monthLeft<=0?"paid":daysTo<0?"late":daysTo<=3?"soon":"open";
+  const monthsLeft=plan&&bal>0?Math.ceil(bal/plan):bal>0?null:0;let payoff="";
+  if(monthsLeft){const d=new Date(now.getFullYear(),now.getMonth()+(monthLeft>0?0:1)+monthsLeft-1,1);payoff=MON[d.getMonth()]+" "+d.getFullYear()}
+  return{paid,bal,mon,need,monthLeft,dueD,daysTo,status,monthsLeft,payoff,pct:tot?Math.min(100,Math.round(paid/tot*100)):0}}
+const debtCls=S=>S.status==="done"||S.status==="paid"?"ok":S.status==="late"?"bad":S.status==="soon"?"mid":"";
+function debtLine(p,S){switch(S.status){
+  case"done":return"🏆 Deyntan waa la bixiyay dhammaan!";
+  case"paid":return`✓ Bishan waa la bixiyay (${money(S.mon)}) · hadhay ${money(S.bal)}`;
+  case"late":return`⚠ Waa ka dib ${-S.daysTo} maalmood: bixi ${money(S.monthLeft)}`;
+  case"soon":return S.daysTo===0?`⏰ Maanta waa maalinta bixinta: ${money(S.monthLeft)}`:`⏰ ${S.daysTo} maalmood kadib (${fdate(S.dueD)}): bixi ${money(S.monthLeft)}`;
+  default:return`Bixi ${money(S.monthLeft)} ka hor ${fdate(S.dueD)} (${S.daysTo} maalmood)`}}
+function debtTop(p,S){return `<div class="due ${debtCls(S)}">${debtLine(p,S)}</div>
+  <div class="fk"><div><b>${money(S.bal)}</b><span>Deynta hadhay</span></div><div><b>${money(S.paid)}</b><span>La bixiyay (${S.pct}%)</span></div><div><b>${money(+p.plan||0)}</b><span>Bil kasta · maalinta ${p.due||1}</span></div><div><b>${S.payoff||(S.bal<=0?"✓":"–")}</b><span>Dhammaad${S.monthsLeft?` (${S.monthsLeft} bilood)`:""}</span></div></div>
+  ${p.who?`<span class="tag">Lagu leeyahay: <b>${esc(p.who)}</b></span>`:""}
+  <details><summary class="muted" style="cursor:pointer;min-height:36px;display:flex;align-items:center">✎ Beddel deynta</summary><form data-de="${esc(p.id)}" style="display:flex;flex-direction:column;gap:8px;padding-top:6px"><input name="w" value="${esc(p.who||"")}" placeholder="Yaa lagu leeyahay?" aria-label="Yaa lagu leeyahay"><div class="two"><label class="lb">Wadarta ($)<input name="t" type="number" min="0" step="0.01" inputmode="decimal" value="${p.total||""}"></label><label class="lb">Horay u bixiyay ($)<input name="b" type="number" min="0" step="0.01" inputmode="decimal" value="${p.base||0}"></label></div><div class="two"><label class="lb">Bil kasta ($)<input name="m" type="number" min="0" step="0.01" inputmode="decimal" value="${p.plan||""}"></label><label class="lb">Maalinta bisha<input name="d" type="number" min="1" max="31" inputmode="numeric" value="${p.due||1}"></label></div><button class="btn2">Keydi isbeddelka</button></form></details>`}
+function debtForm(p){const S=pstat(p);if(S.bal<=0)return"";return `<h3>Geli bixin</h3><form class="plog" data-pl="${esc(p.id)}" style="display:flex;flex-direction:column;gap:8px"><div class="two"><input name="v" type="number" min="0.01" step="0.01" inputmode="decimal" value="${S.monthLeft>0?S.monthLeft:(+p.plan||"")}" required aria-label="Lacagta ($)"><input name="d" type="date" value="${NOW()}" max="${NOW()}" aria-label="Taariikhda"></div><input name="t" value="Bixinta bisha" required aria-label="Qoraal"><button class="btn1">✓ Waan bixiyay</button></form>`}
+function renderDebtCard(){const L=projects.filter(p=>p.k==="deyn").map(p=>[p,pstat(p)]).filter(([p,S])=>S.status!=="done");
+  $("mdc").hidden=!L.length;
+  $("mdebt").innerHTML=L.map(([p,S])=>`<div class="due ${debtCls(S)}" style="display:flex;gap:8px;align-items:center;justify-content:space-between"><span><b style="color:var(--ink)">${esc(p.n)}</b><br>${debtLine(p,S)}</span>${S.monthLeft>0?`<button type="button" class="btn1" data-dq="${esc(p.id)}" style="flex:none;min-height:44px;font-size:14px">✓ ${money(S.monthLeft)}</button>`:""}</div>`).join("")}
+$("mdebt").addEventListener("click",e=>{const b=e.target.closest("[data-dq]");if(!b)return;const p=projects.find(x=>x.id===b.dataset.dq);if(!p)return;
+  if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Hubi: bixiyay?";return}
+  const S=pstat(p);if(S.monthLeft>0){p.logs.push({d:NOW(),t:"Bixinta bisha",a:S.monthLeft});saveProj();toast("✓ Bixinta waa la diiwaangeliyay",p.n+": hadhay "+money(Math.max(0,S.bal-S.monthLeft)));render()}});
+$("plist").addEventListener("submit",e=>{const f=e.target;if(!f.dataset.de)return;e.preventDefault();const p=projects.find(x=>x.id===f.dataset.de);if(!p)return;
+  p.who=f.w.value.trim();p.total=+f.t.value||0;p.base=+f.b.value||0;p.plan=+f.m.value||0;p.due=Math.max(1,Math.min(31,+f.d.value||1));saveProj();render()});
+
+/* --- Guulo dheeraad ah --- */
+function extraWins(W){
+  for(const h of habits){let run=0,prev=null;for(const d of Object.keys(days).filter(d=>hDone(h,d)).sort()){run=prev&&add(prev,1)===d?run+1:1;prev=d;if([7,21,30,60,100].includes(run))W.push([d,`🔥 ${run} maalmood oo isku xiga`,h.n])}}
+  for(const k of Object.keys(goals)){const G=goals[k];if(G.l.length&&G.l.every(x=>x.d)){const ld=G.l.map(x=>x.dd||k).sort().pop();W.push([ld,"🎯 Dhammaan hadafyadii toddobaadka",`Toddobaadka ${fdate(k)}`])}}
+  for(const p of projects){if(p.k!=="deyn"||!p.total)continue;let paid=+p.base||0;const next=[25,50,75,100].filter(x=>paid<p.total*x/100);
+    for(const l of[...(p.logs||[])].sort((a,b)=>a.d.localeCompare(b.d))){paid+=+l.a||0;while(next.length&&paid>=p.total*next[0]/100-0.005){W.push([l.d,next[0]===100?"🏆 Deynta waa la dhammeeyay":`💳 ${next[0]}% deynta waa la bixiyay`,p.n]);next.shift()}}}}
+
+/* --- Xusuusin --- */
+function remUI(){const a=document.activeElement;
+  $("rmon").checked=!!rem.on;if(a!==$("rmb"))$("rmb").value=String(rem.b??5);$("rmh").checked=!!rem.hon;if(a!==$("rmht"))$("rmht").value=rem.hb||"21:00";$("rmw").checked=!!rem.wr;$("rmd").checked=rem.dt!==false;
+  const N="Notification"in window?Notification.permission:"none";
+  $("rms").textContent=!rem.on?"Xusuusintu waa dansan tahay.":N==="granted"?"✓ Xusuusintu way shaqaynaysaa (app-ka iyo ogeysiisyada).":N==="denied"?"Ogeysiisyada waa la diiday: iPhone Settings → Kaarka → Notifications ka fur. Xusuusinta app-ka gudihiisa way shaqaynaysaa.":N==="none"?"Ogeysiisyada: app-ka ka fur Home Screen (iOS 16.4+). Hadda xusuusintu waxay ka muuqanaysaa app-ka gudihiisa.":"Taabo 'Tijaabi xusuusin' si aad ogeysiisyada u oggolaato."}
+async function askN(){try{if("Notification"in window&&Notification.permission==="default")await Notification.requestPermission()}catch(e){}remUI()}
+$("rmon").onchange=()=>{rem.on=$("rmon").checked;unlockAudio();saveSettings();if(rem.on)askN();remUI()};
+$("rmb").onchange=()=>{rem.b=+$("rmb").value;saveSettings()};
+$("rmh").onchange=()=>{rem.hon=$("rmh").checked;saveSettings()};
+$("rmht").onchange=()=>{rem.hb=$("rmht").value||"21:00";saveSettings()};
+$("rmw").onchange=()=>{rem.wr=$("rmw").checked;saveSettings()};
+$("rmd").onchange=()=>{rem.dt=$("rmd").checked;saveSettings()};
+$("rmt").onclick=async()=>{unlockAudio();await askN();beep();notify("🔔 Kaarka: tijaabo","Xusuusintu way shaqaynaysaa ✓")};
+function remTick(){if(!rem.on)return;const now=new Date(),d=iso(now),nm=now.getHours()*60+now.getMinutes();let F;
+  try{F=JSON.parse(localStorage.getItem("kn_rf")||"{}")}catch(e){F={}}if(F.d!==d)F={d,k:[]};let ch=false;
+  const fire=(k,t,b)=>{if(F.k.includes(k))return;F.k.push(k);ch=true;beep();notify(t,b)};
+  const win=(at,len)=>{at=(at+1440)%1440;return nm>=at&&nm<at+len};
+  for(const b of blocks){const B=+rem.b||0;if(win(tm(b.t)-B,4))fire("b"+b.id,(B?`${B} daqiiqo kadib: `:"Hadda: ")+b.n,b.t+" – "+b.e)}
+  if(rem.hon&&habits.length&&win(tm(rem.hb||"21:00"),90)){const left=habits.filter(h=>!hDone(h,d));if(left.length)fire("hab","🔥 Caadooyinka maanta: "+left.length+" ayaa hadhay",left.map(h=>h.n).join(", ")+". Ha jebin xariiqda!")}
+  if(rem.wr&&now.getDay()===5&&win(tm("20:00"),120)){const g=goals[wk(d)];if(!g||!g.r)fire("wr","🎯 Dib-u-eegista toddobaadka","Jimce waa: eeg hadafyadaada (tab Horumar) oo qor dib-u-eegista.")}
+  if(rem.dt!==false&&nm>=tm("09:00"))for(const p of projects){if(p.k!=="deyn")continue;const S=pstat(p);if(S.monthLeft<=0)continue;
+    if(S.daysTo===3||S.daysTo===0||S.daysTo<0)fire("d"+p.id+S.daysTo,"💳 "+p.n,debtLine(p,S))}
+  if(ch)try{localStorage.setItem("kn_rf",JSON.stringify(F))}catch(e){}}
+setInterval(remTick,20000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){fTick();remTick();render()}});
+
+/* --- Calendar-ka iPhone (.ics) --- */
+function icsEsc(s){return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n")}
+function icsFold(l){const out=[];while(l.length>70){out.push(l.slice(0,70));l=" "+l.slice(70)}out.push(l);return out.join("\r\n")}
+function buildIcs(){const now=new Date(),ymd=d=>d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate()),D=ymd(now),stamp=new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
+  const tom=new Date(now);tom.setDate(tom.getDate()+1);const B=+rem.b||0,trig=m=>m?"TRIGGER:-PT"+m+"M":"TRIGGER:PT0S";
+  const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Kaarka Nolosha//SO","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Kaarka Nolosha"];
+  const ev=(uid,start,end,rr,sum,alarms)=>{L.push("BEGIN:VEVENT","UID:"+uid+"@kaarka","DTSTAMP:"+stamp,"DTSTART:"+start,"DTEND:"+end,rr,"SUMMARY:"+icsEsc(sum));for(const a of alarms)L.push("BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+icsEsc(sum),a,"END:VALARM");L.push("END:VEVENT")};
+  for(const b of blocks){const s=b.t.replace(":",""),e=b.e.replace(":","");ev("blk-"+b.id,D+"T"+s+"00",(tm(b.e)<=tm(b.t)?ymd(tom):D)+"T"+e+"00","RRULE:FREQ=DAILY",b.n,[trig(B)])}
+  if(habits.length){const h=(rem.hb||"21:00").replace(":","");ev("habits",D+"T"+h+"00",D+"T"+h+"00","RRULE:FREQ=DAILY",T("🔥 Caadooyinka: calaamadee Kaarka"),[trig(0)])}
+  if(rem.wr!==false){const f=new Date(now);f.setDate(f.getDate()+((5-f.getDay()+7)%7));ev("review",ymd(f)+"T200000",ymd(f)+"T203000","RRULE:FREQ=WEEKLY;BYDAY=FR",T("🎯 Dib-u-eegista toddobaadka (Kaarka)"),[trig(0)])}
+  for(const p of projects){if(p.k!=="deyn"||pstat(p).bal<=0)continue;const dd=p.due||1,md=dd>=29?-1:dd;const f=new Date(now.getFullYear(),now.getMonth(),dd>=29?new Date(now.getFullYear(),now.getMonth()+1,0).getDate():dd);
+    ev("debt-"+p.id,ymd(f)+"T090000",ymd(f)+"T093000","RRULE:FREQ=MONTHLY;BYMONTHDAY="+md,T(`💳 Bixi deynta: ${p.n} (${money(+p.plan||0)})`),["TRIGGER:-P3D",trig(0)])}
+  L.push("END:VCALENDAR");return L.map(icsFold).join("\r\n")}
+$("rmcal").onclick=async()=>{const txt=buildIcs(),name="kaarka-xusuusin.ics";
+  try{const file=new File([txt],name,{type:"text/calendar"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:T("Kaarka xusuusin")});return}}catch(e){if(e&&e.name==="AbortError")return}
+  const a=document.createElement("a");a.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(txt);a.download=name;a.target="_blank";document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000);
+  toast("📅 Calendar","Fur faylka kaarka-xusuusin.ics, kadib taabo 'Add All'.")};
+/* --- Profile --- */
+let prof={n:"",r:"",c:"",m:"",ph:"",since:""};
+const initials=n=>String(n||"").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase()||"?";
+function avSet(el,inner){if(prof.ph){el.style.backgroundImage=`url("${prof.ph}")`;inner.textContent=""}else{el.style.backgroundImage="";inner.textContent=initials(ME||prof.n)}}
+function avUI(){avSet($("avb"),$("avi"));const m=(prof.m||"").trim();$("motto").hidden=!m;$("motto").textContent=m?"“"+m+"”":""}
+function profStats(){let tracked=0,best=0,run=0,G=0,first="";const ks=Object.keys(days).sort();
+  for(const d of ks){const s=score(d);if(s){tracked++;G+=s.got;if(!first)first=d}}
+  if(ks.length){for(let d=ks[0];d<=NOW();d=add(d,1)){const s=score(d);if(s&&s.p>=70){run++;if(run>best)best=run}else run=0}}
+  let fm=0;for(const d of ks)for(const x of(days[d].x||[]))if(x.f&&x.d)fm+=+x.m||0;
+  let paid=0;for(const p of projects)if(p.k==="deyn")paid+=pstat(p).paid;
+  const hb=habits.reduce((a,h)=>Math.max(a,hBest(h)),0);
+  return{tracked,best,G,fm,paid,hb,since:prof.since||first}}
+function openProf(){$("prn").value=prof.n||ME||"";$("prr").value=prof.r||"";$("prc").value=prof.c||"";$("prm").value=prof.m||"";
+  avSet($("pav"),$("pavi"));$("pphx").hidden=!prof.ph;
+  const S=profStats();
+  $("pst2").innerHTML=`<div><b>${S.tracked}</b><span>Maalmo la diiwaangeliyay</span></div><div><b>${S.best}</b><span>Xariiqda ugu dheer ≥70%</span></div><div><b>${hm(S.G)}</b><span>Waqti la helay</span></div><div><b>${hm(S.fm)}</b><span>Focus</span></div><div><b>🔥 ${S.hb}</b><span>Caado: xariiqda ugu dheer</span></div><div><b>${money(S.paid)}</b><span>Deyn la bixiyay</span></div>${S.since?`<div style="grid-column:1/-1"><b>${fdate(S.since)} ${S.since.slice(0,4)}</b><span>Xubin tan iyo</span></div>`:""}`;
+  $("prf").hidden=false}
+$("avb").onclick=openProf;
+$("prx").onclick=()=>{$("prf").hidden=true};
+$("prf").addEventListener("click",e=>{if(e.target===$("prf"))$("prf").hidden=true});
+$("pph").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),S=256;c.width=c.height=S;const k=Math.max(S/im.width,S/im.height),w=im.width*k,h=im.height*k;
+  const g=c.getContext("2d");g.drawImage(im,(S-w)/2,(S-h)/2,w,h);prof.ph=c.toDataURL("image/jpeg",.8);avSet($("pav"),$("pavi"));$("pphx").hidden=false};im.src=r.result};r.readAsDataURL(f);e.target.value=""};
+$("pphx").onclick=()=>{prof.ph="";avSet($("pav"),$("pavi"));$("pphx").hidden=true};
+$("prff").addEventListener("submit",e=>{e.preventDefault();const n=$("prn").value.trim();if(!n){$("prn").focus();return}
+  Object.assign(prof,{n,r:$("prr").value.trim(),c:$("prc").value.trim(),m:$("prm").value.trim()});if(!prof.since)prof.since=profStats().since||NOW();
+  setMe(n);saveSettings();avUI();$("prf").hidden=true;toast("✓ Profile-ka waa la keydiyay","")});
+document.querySelectorAll("[data-lang]").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.lang===LANG));b.onclick=()=>{if(b.dataset.lang===LANG)return;try{localStorage.setItem("kn_lang",b.dataset.lang)}catch(e){}location.reload()}});
 const VIEWS=["maanta","diiwaan","horumar","lumay","dejin"];
 function go(t){if(!VIEWS.includes(t))t="maanta";for(const v of VIEWS)$("v-"+v).hidden=v!==t;document.querySelectorAll(".tabs a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.t===t));document.querySelectorAll(".tabs a[aria-current]").forEach(a=>a.setAttribute("aria-current","page"));if(location.hash.slice(1)!==t)history.replaceState(null,"","#"+t);window.scrollTo(0,0);if(SY.t&&Date.now()-(window.__syAt||0)>8000){window.__syAt=Date.now();syncNow()}}
 let a11y=null;
@@ -733,7 +1084,7 @@ render();renderEd();
     col.onSnapshot(snap=>{
       if(!snap.metadata.fromCache)clearTimeout(timer);
       for(const d of snap.docs){const v=d.data();if(!v)continue;
-        if(d.id==="settings"){if(Array.isArray(v.blocks)&&v.blocks.length)blocks=JSON.parse(JSON.stringify(v.blocks));if(Array.isArray(v.cats)){custom=JSON.parse(JSON.stringify(v.cats));buildCats()}}
+        if(d.id==="settings"){if(Array.isArray(v.blocks)&&v.blocks.length)blocks=JSON.parse(JSON.stringify(v.blocks));if(Array.isArray(v.cats)){custom=JSON.parse(JSON.stringify(v.cats));buildCats()}applyS(JSON.parse(JSON.stringify(v)))}
         else if(d.id==="projects"){if(Array.isArray(v.list))projects=JSON.parse(JSON.stringify(v.list))}
         else if(d.id.startsWith("day-")&&!pend["day-"+d.id.slice(4)])days[d.id.slice(4)]=JSON.parse(JSON.stringify(v))}
       $("status").textContent="Xogtaadu way keydsan tahay; adiga keliya ayaa arki kara.";render();
