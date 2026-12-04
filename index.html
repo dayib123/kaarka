@@ -344,6 +344,7 @@ span.gc{cursor:default}.gc.g1{background:var(--okbg);color:var(--ok)}.gc.g0{back
       <div class="shead"><h2>💵 Kharashka</h2><span class="muted" id="exn"></span></div>
       <form id="exf" style="display:flex;flex-direction:column;gap:8px">
         <div class="two"><input id="exa" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Lacagta ($)" required aria-label="Lacagta ($)"><input id="ext" placeholder="Qoraal (ikhtiyaari)" aria-label="Qoraal"></div>
+        <label class="lb" for="exd">Taariikhda<input id="exd" type="date" aria-label="Taariikhda"></label>
         <div class="chips" id="exk"></div>
         <button class="btn1">+ Ku dar kharash</button>
       </form>
@@ -1436,7 +1437,8 @@ function energyTip(){let hi=[],lo=[];for(let i=0;i<30;i++){const d=add(NOW(),-i)
 const ECAT=[["fd","🍽","Cunto"],["tr","🚕","Gaadiid"],["fm","👪","Qoys"],["bl","💡","Biil"],["hl","💊","Caafimaad"],["cl","👕","Dhar"],["ot","📦","Kale"]];
 const ecName=k=>{const c=ECAT.find(x=>x[0]===k)||ECAT[6];return c[1]+" "+c[2]};
 function monthSpend(ym){let t=0;const by={};for(const d of Object.keys(days))if(d.slice(0,7)===ym)for(const e of days[d].e||[]){t+=+e.a||0;by[e.c]=(by[e.c]||0)+(+e.a||0)}return{t,by}}
-function renderEx(){const v=days[cur]||{},L=v.e||[],td=L.reduce((a,e)=>a+(+e.a||0),0);
+let exdC=null;
+function renderEx(){const xd=$("exd");xd.max=NOW();if(exdC!==cur){exdC=cur;xd.value=cur}const v=days[cur]||{},L=v.e||[],td=L.reduce((a,e)=>a+(+e.a||0),0);
   $("exn").textContent=L.length?`${cur===NOW()?"Maanta":"Maalintan"}: ${money(td)}`:"";
   $("exk").innerHTML=ECAT.map(([k,i,n])=>`<button type="button" data-ek="${k}" aria-pressed="${esel===k}">${i} ${n}</button>`).join("");
   $("exl").innerHTML=L.map((e,i)=>`<div class="exr"><span>${ecName(e.c)}${e.t?` · <span class="muted">${esc(e.t)}</span>`:""}</span><b>${money(+e.a)}</b><button type="button" class="del" data-ex="${i}" aria-label="Tirtir">×</button></div>`).join("");
@@ -1446,8 +1448,9 @@ function renderEx(){const v=days[cur]||{},L=v.e||[],td=L.reduce((a,e)=>a+(+e.a||
   $("exm").innerHTML=Object.entries(M.by).sort((a,b)=>b[1]-a[1]).map(([k,a])=>`<div class="hb"><div class="top"><span>${ecName(k)}</span><b>${money(a)} · ${M.t?Math.round(a/M.t*100):0}%</b></div><div class="track"><div class="fill" style="width:${M.t?a/M.t*100:0}%"></div></div></div>`).join("");
   if(document.activeElement!==$("exb"))$("exb").value=B||""}
 $("exk").addEventListener("click",e=>{const b=e.target.closest("[data-ek]");if(b){esel=b.dataset.ek;renderEx()}});
-$("exf").addEventListener("submit",e=>{e.preventDefault();const a=+$("exa").value;if(!a)return;const v=day(cur);(v.e||(v.e=[])).push({a:Math.round(a*100)/100,c:esel,t:$("ext").value.trim()});$("exa").value="";$("ext").value="";saveDay(cur);
-  const M=monthSpend(cur.slice(0,7));if(bud.m&&M.t>bud.m&&M.t-a<=bud.m)toast("⚠ Miisaaniyadda bishan waad dhaaftay",money(M.t)+" / "+money(bud.m));render()});
+$("exf").addEventListener("submit",e=>{e.preventDefault();const a=+$("exa").value;if(!a)return;const xv=$("exd").value,d=/^\d{4}-\d\d-\d\d$/.test(xv)&&xv<=NOW()?xv:cur;const v=day(d);(v.e||(v.e=[])).push({a:Math.round(a*100)/100,c:esel,t:$("ext").value.trim()});$("exa").value="";$("ext").value="";saveDay(d);
+  if(d!==cur)toast("✓ Kharash la geliyay",fdate(d)+" · "+money(a));
+  const M=monthSpend(d.slice(0,7));if(bud.m&&M.t>bud.m&&M.t-a<=bud.m)toast("⚠ Miisaaniyadda bishan waad dhaaftay",money(M.t)+" / "+money(bud.m));render()});
 $("exl").addEventListener("click",e=>{const b=e.target.closest("[data-ex]");if(!b)return;day(cur).e.splice(+b.dataset.ex,1);saveDay(cur);render()});
 $("exb").onchange=()=>{bud.m=Math.max(0,+$("exb").value||0);saveSettings();render()};
 
