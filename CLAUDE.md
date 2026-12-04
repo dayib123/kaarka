@@ -1,0 +1,34 @@
+# Kaarka Nolosha — notes for Claude
+
+Owner: Dayib (GitHub `dayib123`). Talk to him in **Somali**, short and directive. He uses the app on an **iPhone 11 Pro Max**.
+Live: https://dayib123.github.io/kaarka/ (GitHub Pages from `main`). Push changes straight to `main` — he does not upload files by hand.
+
+## Files
+- `index.html` — the whole app (HTML + CSS + JS in one file, ~1700 lines, very long lines). Use `grep -n` + `cut -c1-N`, never print whole lines.
+- `sw.js` — service worker. **Bump the cache name** (`kaarka-vNN`) on every change, or the iPhone keeps the old version.
+- `manifest.json`, `icon-*.png` — PWA.
+
+## Code map (index.html)
+- UI strings are written in **Somali**. Translation to English/Arabic is automatic via `const I18N=/*I18N_DATA*/{"x":{...},"t":{...}}`:
+  `x` = exact text → [en, ar]; `t` = template with `{}` for tokens (times, `3h 5m`, numbers, dates) → `{0}`, `{1}`. **Every new Somali string needs an entry.** Edit it by parsing the JSON in Python, not by hand.
+- Data: `days[d]` per date (`YYYY-MM-DD`): `s` = schedule marks (1 / 0.5 / 0), `x` = log entries `{t,c,s,e,m,d}`, `z` = sleep `{s,e}` (timestamps, stored under the night's date, see `nightOf`).
+- `score(d)` — gained/lost from marks + log only.
+- Time map: `slpGet()` (bedtime/wake, default 22:00 / 04:45), `sleepSegs(d)`, `awakeFn()`, `tsegs(d)`, `tday(d)` → `{g,l,u,o,sl,r,has,gap}`, `renderTM()`.
+- Today card (`render()`) uses `tday(cur)`, so it matches the Time map.
+- Log form `#addf`; edit = `xEdit(i)` / `xEdEnd()`; past-start guard = `xPastStart()`.
+- Views: `go("maanta"|"diiwaan"|"horumar"|"lumay"|"dejin")`.
+
+## Dayib's rules (do not change without asking)
+1. **Left (Hadhay)** = from now until bedtime only. 0 after he presses **Sleep now** — that ends the day's 24h.
+2. **Lost (Lumay)** = marked ✗ + elapsed time he did not log + oversleep.
+3. **Sleep (Hurdo)** = from the moment he presses **Sleep now** until **04:45**. Sleep after 04:45 (until **Wake up now**) = **Lost** ("hurdo dheeraad"). Before he presses, the planned bedtime is used.
+4. A log entry for the **future** reduces **Left**, never past Lost.
+5. Logging something that is still running with a **start time in the past** is not allowed: show a short message ("⛔ Waqti tagay dib uma soo laabanayo") and move the start to now. Fully past entries (things he did earlier) are allowed.
+6. Every log entry can be edited (✎).
+
+## How to work
+1. Patch with small Python replace scripts (assert each old text occurs once).
+2. `node --check` the extracted `<script>` code.
+3. Test the logic in headless Chromium (Playwright, `timezone_id="Africa/Mogadishu"`, `page.clock.install`).
+4. Bump `sw.js`, commit, push to `main`.
+5. Tell him in Somali what changed, and to close and reopen the app.
