@@ -1265,11 +1265,11 @@ function sleepSegs(d){const S=slpGet(),out=[],a=+parse(d),b=a+864e5,a0=tm(S.s),b
 function tday(d){const sc=score(d),isT=d===NOW(),g=sc?sc.got:0,l0=sc?sc.lost:0,D=new Date(),nm=isT?D.getHours()*60+D.getMinutes():1440;
   const Z=sleepSegs(d),cov=new Uint8Array(1440),zs=new Uint8Array(1440);
   for(const[a,b]of Z)for(let m=a;m<b;m++)zs[m]=cov[m]=1;
-  for(const[a,b,k]of tsegs(d))if(k!=="z")for(let m=a;m<b;m++)cov[m]=1;
+  const lg=new Uint8Array(1440);for(const[a,b,k]of tsegs(d))if(k!=="z")for(let m=a;m<b;m++){if(!zs[m])lg[m]=1;cov[m]=1}let lgT=0;for(let m=0;m<1440;m++)lgT+=lg[m];
   const W=awakeFn();let unc=0,zE=0,zT=0,left=0,o=0;for(let m=0;m<1440;m++){if(zs[m]){zT++;if(W(m))o++}if(m<nm){if(!cov[m])unc++;if(zs[m])zE++}else if(!cov[m])left++}
   if(!sc&&!isT&&!o)return{g:0,l:0,u:0,o:0,sl:zT,r:Math.max(0,1440-zT),has:false,gap:[]};
   if(isT&&zOpen())left=0;
-  const u=Math.max(0,Math.min(unc,nm-zE-g-l0)),l=l0+u+o;let r=left;if(g+l+r>1440)r=Math.max(0,1440-g-l);
+  const u=Math.max(0,unc-Math.max(0,g+l0-lgT)),l=l0+u+o;let r=left;if(g+l+r>1440)r=Math.max(0,1440-g-l);
   const gap=[];if(u){let st=-1;for(let m=0;m<=nm;m++){const f=m<nm&&!cov[m];if(f&&st<0)st=m;else if(!f&&st>=0){gap.push([st,m]);st=-1}}}
   return{g,l,u,o,sl:Math.max(0,1440-g-l-r),r,has:!!sc||o>0,gap}}
 function tavg(d){let n=0,g=0,l=0,r=0;for(let i=1;i<=7;i++){const D=add(d,-i);if(!score(D))continue;const t=tday(D);n++;g+=t.g;l+=t.l;r+=t.r}return n?{g:g/n,l:l/n,r:r/n,n}:null}
