@@ -1559,7 +1559,9 @@ const ecName=k=>{const c=ECAT.find(x=>x[0]===k)||ECAT.find(x=>x[0]==="ot");retur
 const GCOL={n:"#ff8a73",w:"#ffd0a8",f:"#f48fb1",d:"#b39ddb",s:"#4fd1a5"};
 const gCats=g=>g[0]==="d"?["db"]:g[3];
 const ecGrp=k=>FG.find(g=>gCats(g).includes(k))||FG[1];
-function monthSpend(ym){let t=0;const by={};for(const d of Object.keys(days))if(d.slice(0,7)===ym)for(const e of days[d].e||[]){t+=+e.a||0;by[e.c]=(by[e.c]||0)+(+e.a||0)}return{t,by}}
+function monthSpend(ym){let t=0;const by={};for(const d of Object.keys(days))if(d.slice(0,7)===ym)for(const e of days[d].e||[]){t+=+e.a||0;by[e.c]=(by[e.c]||0)+(+e.a||0)}
+  for(const p of projects)if(p.k==="deyn")for(const l of p.logs||[]){if(l.ex||!l.d||l.d.slice(0,7)!==ym)continue;const a=+l.a||0;t+=a;by.db=(by.db||0)+a}
+  return{t,by}}
 let exdC=null;
 function renderEx(){const xd=$("exd");xd.max=NOW();if(exdC!==cur){exdC=cur;xd.value=cur}const v=days[cur]||{},L=v.e||[],td=L.reduce((a,e)=>a+(+e.a||0),0);
   $("exn").textContent=L.length?`${cur===NOW()?"Maanta":"Maalintan"}: ${money(td)}`:"";
