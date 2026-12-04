@@ -703,7 +703,7 @@ function render(){
   const dt=parse(cur),v=day(cur);
   const DL=DAYS[dt.getDay()]+", "+dt.getDate()+" "+MON[dt.getMonth()]+" "+dt.getFullYear();$("dlabel").textContent=DL;$("dlabel2").textContent=DL;$("today").hidden=cur===TODAY;
   $("next").disabled=cur>=TODAY;
-  fillXc();const sc=score(cur),p=sc?sc.p:0;
+  fillXc();const sc0=score(cur),tt=tday(cur),sc=(sc0||tt.l||tt.g)?{got:tt.g,lost:tt.l,mk:sc0?sc0.mk:0,p:tt.g+tt.l?Math.round(tt.g/(tt.g+tt.l)*100):0}:null,p=sc?sc.p:0;
   $("pct").textContent=sc?p+"%":"–";
   $("arc").setAttribute("stroke-dasharray",(p/100*301.6).toFixed(1)+" 301.6");
   $("arc").setAttribute("stroke",p<50?"#ff8a73":"#ffc93c");$("arc").setAttribute("stroke-opacity",p?1:0);
