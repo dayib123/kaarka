@@ -1704,12 +1704,6 @@ function renderJeeb(){if(!$("jc"))return;const ym=cur.slice(0,7),M=finMonth(ym),
    const wins=SP.filter(p=>p.goal&&pstat(p).bal>=p.goal).length+DP.filter(p=>pstat(p).bal<=0).length;
    let b=jr("Kharash 30 maalmood",money(A.sp)+jDelta(A.sp,Z.sp,false))+jr("Kayd 30 maalmood",money(A.sv)+jDelta(A.sv,Z.sv,true))+jr("Deyn la bixiyay 30 maalmood",money(A.db)+jDelta(A.db,Z.db,true))+jr("Guulaha lacagta 🏆",String(wins));
    S.push(jsec("📍 Horumar","horumar",b))}
-  /* Mareen: qiimaha waqtiga */
-  {const t=tday(cur),inc=M.inc||PM.inc,dt=parse(cur),dim=new Date(dt.getFullYear(),dt.getMonth()+1,0).getDate();
-   let aw=(1440-(t.sl||0))/60;if(!(aw>=12&&aw<=20))aw=17.25;const rate=inc?inc/(dim*aw):0;
-   let b=jr("Waqti lumay maanta",hm(t.l||0),"var(--lostink)");
-   b+=rate?jr("Qiimaha saacaddii (≈)",money(rate))+jr("Qiimaha waqtiga lumay (≈)",money(rate*(t.l||0)/60),"var(--lostink)")+jr("Qiimaha waqtiga la helay (≈)",money(rate*(t.g||0)/60),"var(--ok)"):`<span class="muted" style="font-size:13px">Geli dakhli si qiimaha waqtiga loo xisaabiyo.</span>`;
-   S.push(jsec("📍 Mareen","lumay",b))}
   /* Qorshe */
   {let b="";for(const p of SP){const x=pstat(p);b+=`<div class="jr"><span data-notr>🏦 ${esc(p.n)}</span><b>${money(x.bal)}${p.goal?" / "+money(p.goal)+" · "+x.pct+"%":""}</b></div><div class="track"><div class="fill" style="width:${x.pct}%"></div></div>`}
    for(const p of DP){const x=pstat(p);b+=`<div class="jr"><span data-notr>💳 ${esc(p.n)}</span><b style="color:${x.bal>0?"var(--lostink)":"var(--ok)"}">${x.bal>0?money(x.bal)+(x.payoff?" · "+x.payoff:""):"✓"}</b></div><div class="track"><div class="fill" style="width:${x.pct}%"></div></div>`}
