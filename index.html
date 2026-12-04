@@ -1254,7 +1254,8 @@ document.querySelectorAll("[data-lang]").forEach(b=>{b.setAttribute("aria-presse
 let slp={s:"",e:""},tcur=null;
 const slpGet=()=>({s:slp.s||(blocks.length?blocks[blocks.length-1].e:"22:00"),e:slp.e||(blocks.length?blocks[0].t:"05:00")});
 const TMC={g:"#1f9d6f",l:"#ff6b4f",p:"#ffc93c",z:"#8b95c9",r:"#dfe4f0"};
-const awakeFn=()=>{const S=slpGet(),a0=tm(S.s),b0=tm(S.e);return a0>b0?m=>m>=b0&&m<a0:a0<b0?m=>m<a0||m>=b0:()=>false};
+/* Hurdo sax = marka "Sleep now" la riixo ilaa waqtiga toosidda; hurdo ka dambeysa toosidda (subaxdii, 12:00 ka hor) = lumay */
+const awakeFn=()=>{const b0=tm(slpGet().e);return m=>m>=b0&&m<720};
 function sleepSegs(d){const S=slpGet(),out=[],a=+parse(d),b=a+864e5,a0=tm(S.s),b0=tm(S.e),cross=a0>b0,zo=zOpen();
   const seg=n=>{const z=days[n]&&days[n].z;if(!z||!z.s)return null;const e=z.e||(zo===n?Math.max(Date.now(),z.s):null);if(!e)return null;const s0=Math.max(z.s,a),e0=Math.min(e,b);return e0>s0?[Math.round((s0-a)/6e4),Math.round((e0-a)/6e4)]:[]};
   const m=seg(add(d,-1));if(m){if(m.length)out.push([m[0],m[1],"z"])}else if(cross&&b0>0)out.push([0,b0,"z"]);
