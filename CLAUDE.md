@@ -17,7 +17,7 @@ Live: https://dayib123.github.io/kaarka/ (GitHub Pages from `main`). Push change
 - Today card (`render()`) uses `tday(cur)`, so it matches the Time map.
 - Log form `#addf`; edit = `xEdit(i)` / `xEdEnd()`; past-start guard = `xPastStart()`.
 - Views: `go("maanta"|"diiwaan"|"horumar"|"lumay"|"dejin"|"jeeb"|"roadmap")`.
-- Roadmap tab (`#v-roadmap`): 6 steps of change from Sh. Mustafe Xaaji's lecture (Wacyi, Niyad, Dadaal, Is-xisaabin, Deegaan, Joogtayn). Data `RMS` (steps) / `RMD` (daily check); state `RM` in localStorage `kn_rm` `{done,notes,days,cur}`, local only, included in backup as `rm`. A day counts for the streak at ≥4 of 6 checks. Render: `rmDaily()`, `rmPhase()`, `rmStats()`.
+- Roadmap tab (`#v-roadmap`): 6 steps of change from Sh. Mustafe Xaaji's lecture, meanings as Dayib heard them: Wacyi = Yool/Target, Niyad = Go'aan/Decision, Dadaal = Step by step, Is-xisaabin = Accountability, Deegaan = Environment (place + friends), Joogtayn = Consistency. The lecture has more chapters (Cutubka 2 Qoyska: Mas'uuliyad, Qudwo, Wada-hadal, Macne). Data `RMS` (steps) / `RMD` (daily check); state `RM` in localStorage `kn_rm` `{done,notes,days,cur,goal,dec}` (goal = 🎯 Yool, dec = ⚖️ Go'aan, shown at the top), local only, included in backup as `rm`. A day counts for the streak at ≥4 of 6 checks. Render: `rmDaily()`, `rmPhase()`, `rmStats()`.
 
 ## Dayib's rules (do not change without asking)
 1. **Left (Hadhay)** = from now until bedtime only. 0 after he presses **Sleep now** — that ends the day's 24h.
