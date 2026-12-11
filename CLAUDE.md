@@ -16,7 +16,8 @@ Live: https://dayib123.github.io/kaarka/ (GitHub Pages from `main`). Push change
 - Time map: `slpGet()` (bedtime/wake, default 22:00 / 04:45), `sleepSegs(d)`, `awakeFn()`, `tsegs(d)`, `tday(d)` → `{g,l,u,o,sl,r,has,gap}`, `renderTM()`.
 - Today card (`render()`) uses `tday(cur)`, so it matches the Time map.
 - Log form `#addf`; edit = `xEdit(i)` / `xEdEnd()`; past-start guard = `xPastStart()`.
-- Views: `go("maanta"|"diiwaan"|"horumar"|"lumay"|"dejin")`.
+- Views: `go("maanta"|"diiwaan"|"horumar"|"lumay"|"dejin"|"jeeb"|"roadmap")`.
+- Roadmap tab (`#v-roadmap`): 6 steps of change from Sh. Mustafe Xaaji's lecture (Wacyi, Niyad, Dadaal, Is-xisaabin, Deegaan, Joogtayn). Data `RMS` (steps) / `RMD` (daily check); state `RM` in localStorage `kn_rm` `{done,notes,days,cur}`, local only, included in backup as `rm`. A day counts for the streak at ≥4 of 6 checks. Render: `rmDaily()`, `rmPhase()`, `rmStats()`.
 
 ## Dayib's rules (do not change without asking)
 1. **Left (Hadhay)** = from now until bedtime only. 0 after he presses **Sleep now** — that ends the day's 24h.
